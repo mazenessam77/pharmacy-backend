@@ -25,8 +25,15 @@ export default function Navbar({ onMenuToggle }: NavbarProps) {
         setMenuOpen(false);
       }
     };
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenuOpen(false);
+    };
     document.addEventListener('mousedown', handleClick);
-    return () => document.removeEventListener('mousedown', handleClick);
+    document.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('mousedown', handleClick);
+      document.removeEventListener('keydown', handleKey);
+    };
   }, []);
 
   const handleLogout = async () => {
@@ -44,7 +51,7 @@ export default function Navbar({ onMenuToggle }: NavbarProps) {
         {onMenuToggle && (
           <button
             onClick={onMenuToggle}
-            className="md:hidden p-2 -ms-2 rounded-lg text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100 transition-colors"
+            className="md:hidden inline-flex items-center justify-center w-10 h-10 -ms-2 rounded-lg text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100 transition-colors"
             aria-label="Open menu"
           >
             <Menu className="w-5 h-5" />
@@ -59,7 +66,7 @@ export default function Navbar({ onMenuToggle }: NavbarProps) {
           <Link
             href={`${basePath}/chat`}
             aria-label="Messages"
-            className="inline-flex items-center gap-1.5 h-8 px-2 ms-2 rounded-lg text-sm text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 transition-colors"
+            className="inline-flex items-center justify-center gap-1.5 h-10 min-w-10 sm:h-8 sm:min-w-0 px-2 ms-1 sm:ms-2 rounded-lg text-sm text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 transition-colors"
           >
             <MessageCircle className="w-4 h-4" />
             <span className="hidden sm:inline">Messages</span>
@@ -69,10 +76,10 @@ export default function Navbar({ onMenuToggle }: NavbarProps) {
 
       <div className="flex items-center gap-1">
         {/* Notifications */}
-        <Link href={`${basePath}/notifications`} aria-label="Notifications" className="relative p-2 rounded-lg text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100 transition-colors">
+        <Link href={`${basePath}/notifications`} aria-label="Notifications" className="relative inline-flex items-center justify-center w-10 h-10 sm:w-8 sm:h-8 rounded-lg text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100 transition-colors">
           <Bell className="w-4 h-4" />
           {unreadCount > 0 && (
-            <span className="absolute top-1 end-1 min-w-4 h-4 px-1 rounded-full bg-brand-600 text-white text-[10px] font-medium leading-4 text-center tabular-nums">
+            <span className="absolute top-1.5 end-1.5 sm:top-0.5 sm:end-0.5 min-w-4 h-4 px-1 rounded-full bg-brand-600 text-white text-[10px] font-medium leading-4 text-center tabular-nums">
               {unreadCount > 9 ? '9+' : unreadCount}
             </span>
           )}
@@ -82,7 +89,7 @@ export default function Navbar({ onMenuToggle }: NavbarProps) {
         <div ref={menuRef} className="relative">
           <button
             onClick={() => setMenuOpen(!menuOpen)}
-            aria-expanded={menuOpen} className="flex items-center gap-1.5 h-8 px-2 rounded-lg text-sm text-neutral-700 hover:text-neutral-900 hover:bg-neutral-100 transition-colors"
+            aria-expanded={menuOpen} aria-haspopup="menu" className="flex items-center gap-1.5 h-10 sm:h-8 px-2 rounded-lg text-sm text-neutral-700 hover:text-neutral-900 hover:bg-neutral-100 transition-colors"
           >
             <span className="max-w-24 truncate">{user?.name?.split(' ')[0]}</span>
             <ChevronDown className="w-3.5 h-3.5 shrink-0 text-neutral-500" />

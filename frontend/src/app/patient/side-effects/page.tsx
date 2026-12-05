@@ -69,7 +69,7 @@ export default function PatientSideEffectsPage() {
         }
       />
 
-      <div className="bg-white rounded-2xl border border-neutral-100 shadow-sm p-6">
+      <div className="bg-white rounded-xl border border-neutral-100 shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-6">
         <div className="flex items-center justify-between mb-5">
           <h2 className="text-base font-medium text-neutral-900">My Reports</h2>
         </div>
@@ -78,7 +78,7 @@ export default function PatientSideEffectsPage() {
           <div className="space-y-3">{[1, 2, 3].map((i) => <CardSkeleton key={i} />)}</div>
         ) : reports.length === 0 ? (
           <div className="py-14 text-center">
-            <div className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4 bg-neutral-100">
+            <div className="w-16 h-16 rounded-xl flex items-center justify-center mx-auto mb-4 bg-neutral-100">
               <AlertTriangle className="w-7 h-7 text-neutral-600" />
             </div>
             <p className="text-sm font-medium text-neutral-500 mb-4">
@@ -106,7 +106,7 @@ export default function PatientSideEffectsPage() {
                 <Link
                   key={r._id}
                   href={`/patient/side-effects/${r._id}`}
-                  className="flex items-start gap-4 p-4 rounded-2xl hover:bg-neutral-50 active:scale-[0.99] transition-colors duration-200 group border border-transparent hover:border-neutral-100 hover:shadow-sm"
+                  className="flex items-start gap-4 p-4 rounded-xl hover:bg-neutral-50 active:scale-[0.99] transition-colors duration-200 group border border-transparent hover:border-neutral-100 hover:shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
                 >
                   <div className="w-11 h-11 rounded-xl bg-neutral-100 flex items-center justify-center shrink-0">
                     <Pill className="w-5 h-5 text-neutral-600" />

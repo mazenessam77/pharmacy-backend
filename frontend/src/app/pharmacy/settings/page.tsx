@@ -7,6 +7,7 @@ import { pharmacyService } from '@/lib/services/pharmacyService';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
 import toast from 'react-hot-toast';
+import PageHeader from '@/components/shared/PageHeader';
 import { Pharmacy } from '@/types';
 
 export default function PharmacySettingsPage() {
@@ -45,49 +46,54 @@ export default function PharmacySettingsPage() {
   };
 
   return (
-    <div className="max-w-lg">
-      <p className="text-xs text-neutral-500 mb-1">Settings</p>
-      <h1 className="page-title mb-10">Pharmacy Profile</h1>
+    <div className="max-w-2xl">
+      <PageHeader title="Pharmacy profile" description="Your pharmacy details and the contact patients see" />
 
-      {/* Pharmacy Info (Read Only) */}
       {pharmacy && (
-        <div className="border border-neutral-200 p-6 mb-8 space-y-3 rounded-xl bg-white">
-          <p className="text-xs text-neutral-500">Pharmacy Details</p>
-          <div className="grid grid-cols-2 gap-4">
+        <section className="card p-4 sm:p-5 mb-6" aria-labelledby="pharmacy-details">
+          <h2 id="pharmacy-details" className="section-title mb-4">Pharmacy details</h2>
+          <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <p className="text-xs text-neutral-500 mb-0.5">Name</p>
-              <p className="text-sm">{pharmacy.pharmacyName}</p>
+              <dt className="text-xs text-neutral-500 mb-0.5">Name</dt>
+              <dd className="text-sm text-neutral-900">{pharmacy.pharmacyName}</dd>
             </div>
             <div>
-              <p className="text-xs text-neutral-500 mb-0.5">License</p>
-              <p className="text-sm">{pharmacy.license}</p>
+              <dt className="text-xs text-neutral-500 mb-0.5">License</dt>
+              <dd className="text-sm text-neutral-900 figure">{pharmacy.license}</dd>
             </div>
             <div>
-              <p className="text-xs text-neutral-500 mb-0.5">Rating</p>
-              <p className="text-sm">{pharmacy.rating?.toFixed(1)} ({pharmacy.totalReviews} reviews)</p>
+              <dt className="text-xs text-neutral-500 mb-0.5">Rating</dt>
+              <dd className="text-sm text-neutral-900">
+                <span className="tabular-nums">{pharmacy.rating?.toFixed(1)}</span>
+                <span className="text-neutral-500"> · {pharmacy.totalReviews} reviews</span>
+              </dd>
             </div>
             <div>
-              <p className="text-xs text-neutral-500 mb-0.5">Status</p>
-              <p className="text-sm">{pharmacy.isVerified ? 'Verified' : 'Pending Verification'}</p>
+              <dt className="text-xs text-neutral-500 mb-0.5">Verification</dt>
+              <dd className="text-sm text-neutral-900 inline-flex items-center gap-1.5">
+                <span className={`w-1.5 h-1.5 rounded-full ${pharmacy.isVerified ? 'bg-brand-600' : 'bg-amber-500'}`} aria-hidden />
+                {pharmacy.isVerified ? 'Verified' : 'Pending verification'}
+              </dd>
             </div>
             <div>
-              <p className="text-xs text-neutral-500 mb-0.5">Hours</p>
-              <p className="text-sm">{pharmacy.workingHours.open} – {pharmacy.workingHours.close}</p>
+              <dt className="text-xs text-neutral-500 mb-0.5">Hours</dt>
+              <dd className="text-sm text-neutral-900 tabular-nums" dir="ltr">
+                {pharmacy.workingHours.open} – {pharmacy.workingHours.close}
+              </dd>
             </div>
-          </div>
-        </div>
+          </dl>
+        </section>
       )}
 
-      {/* Editable Profile */}
-      <form onSubmit={handleSubmit} className="space-y-6">
-        <Input label="Contact Name" value={name} onChange={(e) => setName(e.target.value)} />
-        <Input label="Email" value={user?.email || ''} disabled className="text-neutral-500" />
-        <Input label="Phone" value={phone} onChange={(e) => setPhone(e.target.value)} />
-        <Input label="Address" value={address} onChange={(e) => setAddress(e.target.value)} />
-
-        <div className="pt-4">
-          <Button type="submit" isLoading={saving} size="lg">
-            Save Changes
+      <form onSubmit={handleSubmit} className="card p-4 sm:p-5 space-y-4">
+        <h2 className="section-title">Contact</h2>
+        <Input label="Contact name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
+        <Input label="Email" value={user?.email || ''} disabled />
+        <Input label="Phone" type="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
+        <Input label="Address" autoComplete="street-address" value={address} onChange={(e) => setAddress(e.target.value)} />
+        <div className="pt-2">
+          <Button type="submit" isLoading={saving} className="w-full sm:w-auto">
+            Save changes
           </Button>
         </div>
       </form>

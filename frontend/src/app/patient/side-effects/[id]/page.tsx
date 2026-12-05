@@ -137,7 +137,7 @@ export default function SideEffectReportDetailPage() {
       </button>
 
       {/* Status banner */}
-      <div className={`rounded-2xl border-2 p-5 mb-6 ${statusColor[report.status]}`}>
+      <div className={`rounded-xl border-2 p-5 mb-6 ${statusColor[report.status]}`}>
         <div className="flex items-center gap-3">
           <StatusIcon className="w-6 h-6 shrink-0" />
           <div>
@@ -150,7 +150,7 @@ export default function SideEffectReportDetailPage() {
       </div>
 
       {/* Report info */}
-      <div className="bg-white rounded-2xl border border-neutral-100 shadow-sm p-6 mb-6">
+      <div className="bg-white rounded-xl border border-neutral-100 shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-6 mb-6">
         <div className="flex items-start gap-4 mb-5">
           <div className="w-12 h-12 rounded-xl bg-neutral-100 flex items-center justify-center shrink-0">
             <Pill className="w-6 h-6 text-neutral-600" />
@@ -200,7 +200,7 @@ export default function SideEffectReportDetailPage() {
       </div>
 
       {/* AI recommendation */}
-      <div className="bg-white rounded-2xl border border-neutral-100 shadow-sm p-6 mb-6">
+      <div className="bg-white rounded-xl border border-neutral-100 shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-6 mb-6">
         <div className="flex items-center justify-between mb-5">
           <div className="flex items-center gap-2">
             <div className="w-9 h-9 rounded-xl bg-neutral-100 flex items-center justify-center">
@@ -248,7 +248,7 @@ export default function SideEffectReportDetailPage() {
               {report.aiRecommendation.alternatives.map((alt, i) => (
                 <div
                   key={i}
-                  className="p-4 rounded-xl border border-neutral-100 bg-white shadow-sm hover:border-brand-200 transition-colors duration-200"
+                  className="p-4 rounded-xl border border-neutral-100 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:border-brand-200 transition-colors duration-200"
                 >
                   <div className="flex items-start justify-between gap-3 mb-2">
                     <div className="flex items-start gap-3 flex-1">
@@ -267,7 +267,7 @@ export default function SideEffectReportDetailPage() {
                       </div>
                     </div>
                     {alt.requiresPrescription && (
-                      <Badge variant="warning">Rx Required</Badge>
+                      <Badge variant="warning">Prescription</Badge>
                     )}
                   </div>
                   <p className="text-xs text-neutral-600 leading-relaxed mb-2 ms-11">
@@ -295,7 +295,7 @@ export default function SideEffectReportDetailPage() {
 
       {/* Doctor notes */}
       {report.doctorNotes && (
-        <div className="bg-white rounded-2xl border border-neutral-100 shadow-sm p-6">
+        <div className="bg-white rounded-xl border border-neutral-100 shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-6">
           <div className="flex items-center gap-2 mb-3">
             <ScrollText className="w-4 h-4 text-neutral-900" />
             <h3 className="text-sm font-medium text-neutral-800">

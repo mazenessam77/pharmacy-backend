@@ -109,7 +109,7 @@ export default function OrderDetailPage() {
           Order <span className="figure">#{currentOrder._id.slice(-8)}</span>
         </p>
         <div className="flex items-center justify-between">
-          <h1 className="page-title">Order Details</h1>
+          <h1 className="page-title">Order details</h1>
           <Badge variant={statusVariant(currentOrder.status)}>
             {statusLabel(currentOrder.status)}
           </Badge>
@@ -131,7 +131,7 @@ export default function OrderDetailPage() {
         )}
 
       {/* Order Info */}
-      <div className="bg-white rounded-2xl border border-neutral-100 shadow-sm p-6 mb-4">
+      <div className="bg-white rounded-xl border border-neutral-100 shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-6 mb-4">
         <div className="grid grid-cols-2 gap-6">
           <div>
             <div className="flex items-center gap-2 mb-3">
@@ -179,7 +179,7 @@ export default function OrderDetailPage() {
 
       {/* Accepted Pharmacy */}
       {pharmacyInfo && (
-        <div className="rounded-2xl border border-brand-100 bg-brand-600 shadow-sm p-6 mb-4">
+        <div className="rounded-xl border border-brand-100 bg-brand-600 shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-6 mb-4">
           <div className="flex items-center gap-2 mb-3">
             <Building2 className="w-4 h-4 text-brand-600" />
             <p className="text-xs text-brand-600 font-medium">Assigned Pharmacy</p>
@@ -234,7 +234,7 @@ export default function OrderDetailPage() {
                   return (
                     <div
                       key={resp._id}
-                      className={`bg-white rounded-2xl border p-5 shadow-sm relative ${
+                      className={`bg-white rounded-xl border p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] relative ${
                         isAccepted ? 'border-brand-300 bg-brand-50/40' : 'border-neutral-100'
                       }`}
                     >

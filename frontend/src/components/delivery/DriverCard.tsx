@@ -8,14 +8,14 @@ import type { DriverCard as DriverCardData } from '@/types/delivery';
 function DriverCardBase({ driver, orderId }: { driver: DriverCardData | null; orderId: string }) {
   if (!driver) {
     return (
-      <div className="bg-white border border-neutral-100 rounded-2xl shadow-sm p-6">
+      <div className="bg-white border border-neutral-100 rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-6">
         <p className="text-sm text-neutral-500">Waiting for a driver to be assigned…</p>
       </div>
     );
   }
 
   return (
-    <div className="bg-white border border-neutral-100 rounded-2xl shadow-sm p-6">
+    <div className="bg-white border border-neutral-100 rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-6">
       <div className="flex items-center gap-4">
         <div className="w-14 h-14 rounded-full overflow-hidden bg-brand-600 flex items-center justify-center text-white text-lg font-medium shrink-0">
           {driver.photoUrl ? (

@@ -6,6 +6,9 @@ import { adminService } from '@/lib/services/adminService';
 import { Order, User, Pharmacy } from '@/types';
 import Badge from '@/components/ui/Badge';
 import { CardSkeleton } from '@/components/ui/Skeleton';
+import Link from 'next/link';
+import { ArrowLeft } from 'lucide-react';
+import PageHeader from '@/components/shared/PageHeader';
 import { statusLabel, statusVariant, formatDateTime } from '@/lib/helpers';
 
 export default function AdminOrderDetailPage() {
@@ -36,74 +39,84 @@ export default function AdminOrderDetailPage() {
 
   return (
     <div className="max-w-3xl">
-      <p className="text-xs text-neutral-500 mb-1">
-        Order #{order._id.slice(-8)}
-      </p>
-      <div className="flex items-start justify-between mb-8">
-        <h1 className="page-title">Order Details</h1>
-        <Badge variant={statusVariant(order.status)}>{statusLabel(order.status)}</Badge>
+      <Link
+        href="/admin/orders"
+        className="inline-flex items-center gap-1.5 h-10 -ms-2 px-2 mb-2 rounded-lg text-sm text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 transition-colors"
+      >
+        <ArrowLeft className="w-4 h-4 icon-directional" />
+        Orders
+      </Link>
+      <PageHeader
+        title="Order details"
+        description={<>Order <span className="figure">#{order._id.slice(-8)}</span></>}
+        actions={<Badge variant={statusVariant(order.status)}>{statusLabel(order.status)}</Badge>}
+      />
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+        {patient && typeof patient === 'object' && (
+          <section className="card p-4 sm:p-5">
+            <h2 className="text-xs text-neutral-500 mb-1">Patient</h2>
+            <p className="text-sm text-neutral-900">{patient.name}</p>
+            <a href={`mailto:${patient.email}`} className="text-sm text-neutral-600 hover:text-neutral-900 break-all">
+              {patient.email}
+            </a>
+          </section>
+        )}
+        {pharmacy && typeof pharmacy === 'object' && (
+          <section className="card p-4 sm:p-5">
+            <h2 className="text-xs text-neutral-500 mb-1">Pharmacy</h2>
+            <p className="text-sm text-neutral-900">{pharmacy.pharmacyName}</p>
+          </section>
+        )}
       </div>
 
-      {/* Patient */}
-      {patient && typeof patient === 'object' && (
-        <div className="border border-neutral-200 p-6 mb-4 rounded-xl bg-white">
-          <p className="text-xs text-neutral-500 mb-2">Patient</p>
-          <p className="text-sm">{patient.name}</p>
-          <p className="text-xs text-neutral-500">{patient.email}</p>
-        </div>
-      )}
-
-      {/* Pharmacy */}
-      {pharmacy && typeof pharmacy === 'object' && (
-        <div className="border border-neutral-200 p-6 mb-4 rounded-xl bg-white">
-          <p className="text-xs text-neutral-500 mb-2">Assigned Pharmacy</p>
-          <p className="text-sm">{pharmacy.pharmacyName}</p>
-        </div>
-      )}
-
-      {/* Order Info */}
-      <div className="border border-neutral-200 p-6 rounded-xl bg-white">
-        <div className="grid grid-cols-2 gap-6">
+      <section className="card p-4 sm:p-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
           <div>
-            <p className="text-xs text-neutral-500 mb-1">Medicines</p>
-            <ul className="space-y-1">
-              {order.medicines.map((m, i) => (
-                <li key={i} className="text-sm">
-                  {m.name} <span className="text-neutral-500">x{m.quantity}</span>
-                </li>
-              ))}
-            </ul>
+            <h2 className="text-xs text-neutral-500 mb-1">Medicines</h2>
+            {order.medicines.length > 0 ? (
+              <ul className="space-y-1">
+                {order.medicines.map((m, i) => (
+                  <li key={i} className="flex justify-between gap-3 text-sm text-neutral-900">
+                    <span className="min-w-0">{m.name}</span>
+                    <span className="figure text-neutral-500 shrink-0">×{m.quantity}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-neutral-600">Prescription order</p>
+            )}
           </div>
-          <div className="space-y-3">
+          <dl className="space-y-3">
             <div>
-              <p className="text-xs text-neutral-500 mb-1">Delivery</p>
-              <p className="text-sm capitalize">{order.deliveryType}</p>
+              <dt className="text-xs text-neutral-500 mb-1">Delivery</dt>
+              <dd className="text-sm text-neutral-900 capitalize">{order.deliveryType}</dd>
             </div>
             <div>
-              <p className="text-xs text-neutral-500 mb-1">Created</p>
-              <p className="text-sm">{formatDateTime(order.createdAt)}</p>
+              <dt className="text-xs text-neutral-500 mb-1">Created</dt>
+              <dd className="text-sm text-neutral-900 tabular-nums">{formatDateTime(order.createdAt)}</dd>
             </div>
             {order.deliveredAt && (
               <div>
-                <p className="text-xs text-neutral-500 mb-1">Delivered</p>
-                <p className="text-sm">{formatDateTime(order.deliveredAt)}</p>
+                <dt className="text-xs text-neutral-500 mb-1">Delivered</dt>
+                <dd className="text-sm text-neutral-900 tabular-nums">{formatDateTime(order.deliveredAt)}</dd>
               </div>
             )}
-          </div>
+          </dl>
         </div>
         {order.notes && (
           <div className="mt-4 pt-4 border-t border-neutral-100">
-            <p className="text-xs text-neutral-500 mb-1">Notes</p>
-            <p className="text-sm text-neutral-600">{order.notes}</p>
+            <h2 className="text-xs text-neutral-500 mb-1">Patient notes</h2>
+            <p className="text-sm text-neutral-800 whitespace-pre-wrap">{order.notes}</p>
           </div>
         )}
         {order.cancelReason && (
           <div className="mt-4 pt-4 border-t border-neutral-100">
-            <p className="text-xs text-neutral-500 mb-1">Cancel Reason</p>
-            <p className="text-sm text-neutral-600">{order.cancelReason}</p>
+            <h2 className="text-xs text-neutral-500 mb-1">Cancellation reason</h2>
+            <p className="text-sm text-neutral-800">{order.cancelReason}</p>
           </div>
         )}
-      </div>
+      </section>
     </div>
   );
 }

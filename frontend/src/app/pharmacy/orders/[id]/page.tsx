@@ -9,6 +9,8 @@ import { prescriptionService } from '@/lib/services/prescriptionService';
 import Badge from '@/components/ui/Badge';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
+import Textarea from '@/components/ui/Textarea';
+import PageHeader, { secondaryLinkClass } from '@/components/shared/PageHeader';
 import { CardSkeleton } from '@/components/ui/Skeleton';
 import ConfirmDeliveryForm from '@/components/delivery/ConfirmDeliveryForm';
 import { statusLabel, statusVariant, formatDateTime } from '@/lib/helpers';
@@ -50,29 +52,29 @@ function PrescriptionViewer({ prescription, error }: { prescription: Prescriptio
   const ok = prescription?.imageUrl?.startsWith('http');
 
   return (
-    <div className="border border-neutral-200 bg-white rounded-xl">
-      <div className="flex items-center justify-between border-b border-neutral-100 px-4 py-2.5">
-        <p className="text-xs text-neutral-500 flex items-center gap-1.5">
-          <FileText className="w-3.5 h-3.5" /> Prescription
+    <div className="card overflow-hidden">
+      <div className="flex items-center justify-between gap-2 border-b border-neutral-200 ps-4 pe-2 h-12">
+        <p className="text-sm font-medium text-neutral-900 flex items-center gap-2">
+          <FileText className="w-4 h-4 text-neutral-500" aria-hidden /> Prescription
         </p>
         {ok && (
-          <div className="flex items-center gap-1">
+          <div className="flex items-center">
             <button
               type="button"
               aria-label="Zoom out"
               onClick={() => setZoom((z) => Math.max(1, +(z - 0.5).toFixed(1)))}
-              className="p-1.5 text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100 transition-colors"
+              className="inline-flex items-center justify-center w-10 h-10 sm:w-8 sm:h-8 rounded-lg text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100 transition-colors"
             >
               <ZoomOut className="w-4 h-4" />
             </button>
-            <span className="text-xs text-neutral-500 w-10 text-center tabular-nums">
+            <span className="text-xs text-neutral-500 w-11 text-center tabular-nums" aria-live="polite">
               {Math.round(zoom * 100)}%
             </span>
             <button
               type="button"
               aria-label="Zoom in"
               onClick={() => setZoom((z) => Math.min(4, +(z + 0.5).toFixed(1)))}
-              className="p-1.5 text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100 transition-colors"
+              className="inline-flex items-center justify-center w-10 h-10 sm:w-8 sm:h-8 rounded-lg text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100 transition-colors"
             >
               <ZoomIn className="w-4 h-4" />
             </button>
@@ -80,14 +82,15 @@ function PrescriptionViewer({ prescription, error }: { prescription: Prescriptio
               type="button"
               aria-label="Reset zoom"
               onClick={() => setZoom(1)}
-              className="p-1.5 text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100 transition-colors"
+              className="inline-flex items-center justify-center w-10 h-10 sm:w-8 sm:h-8 rounded-lg text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100 transition-colors"
             >
               <Maximize className="w-4 h-4" />
             </button>
           </div>
         )}
       </div>
-      <div className="bg-neutral-50 overflow-auto max-h-[70vh]">
+      {/* Shorter on phones so the offer form below stays within reach. */}
+      <div className="bg-neutral-100 overflow-auto max-h-[50vh] lg:max-h-[70vh] overscroll-contain">
         {ok ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -98,7 +101,7 @@ function PrescriptionViewer({ prescription, error }: { prescription: Prescriptio
           />
         ) : (
           <p className="text-sm text-neutral-500 p-6">
-            {error ? 'The prescription image could not be loaded.' : 'Loading prescription…'}
+            {error ? 'The prescription image could not be loaded' : 'Loading prescription…'}
           </p>
         )}
       </div>
@@ -253,203 +256,223 @@ export default function PharmacyOrderDetailPage() {
 
   return (
     <div className="max-w-6xl">
-      <p className="text-xs text-neutral-500 mb-1">
-        Order <span className="figure">#{currentOrder._id.slice(-8)}</span>
-      </p>
-      <div className="flex items-start justify-between mb-6">
-        <h1 className="page-title">Order Details</h1>
-        <Badge variant={statusVariant(currentOrder.status)}>
-          {statusLabel(currentOrder.status)}
-        </Badge>
-      </div>
+      <PageHeader
+        title="Order details"
+        description={<>Order <span className="figure">#{currentOrder._id.slice(-8)}</span></>}
+        actions={<Badge variant={statusVariant(currentOrder.status)}>{statusLabel(currentOrder.status)}</Badge>}
+      />
 
-      {/* ── Split screen: prescription (left, sticky) · order + offer (right) ── */}
-      <div className={`grid gap-6 items-start ${hasRx ? 'lg:grid-cols-[1fr_1fr]' : ''}`}>
+      {/* Split screen on large screens: prescription (sticky) beside order + offer */}
+      <div className={`grid gap-5 lg:gap-6 items-start ${hasRx ? 'lg:grid-cols-2' : ''}`}>
         {hasRx && (
-          <div className="lg:sticky lg:top-20">
+          <div className="lg:sticky lg:top-20 min-w-0">
             <PrescriptionViewer prescription={prescription} error={prescriptionError} />
           </div>
         )}
 
         <div className="space-y-5 min-w-0">
           {/* Patient + order summary */}
-          <div className="border border-neutral-200 p-5 rounded-xl bg-white">
-            <div className="grid grid-cols-2 gap-5">
+          <section className="card p-4 sm:p-5">
+            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
               <div>
-                <p className="text-xs text-neutral-500 mb-1">Patient</p>
-                <p className="text-sm">{typeof patient === 'object' ? patient.name : '—'}</p>
+                <dt className="text-xs text-neutral-500 mb-1.5">Patient</dt>
+                <dd className="text-sm text-neutral-900">{typeof patient === 'object' ? patient.name : '—'}</dd>
                 {typeof patient === 'object' && patient.phone && (
-                  <p className="text-xs text-neutral-500">{patient.phone}</p>
+                  <dd>
+                    <a href={`tel:${patient.phone}`} className="text-sm text-neutral-600 hover:text-neutral-900 underline-offset-2 hover:underline tabular-nums" dir="ltr">
+                      {patient.phone}
+                    </a>
+                  </dd>
                 )}
               </div>
               <div>
-                <p className="text-xs text-neutral-500 mb-1">Delivery · Date</p>
-                <p className="text-sm capitalize">{currentOrder.deliveryType}</p>
-                <p className="text-xs text-neutral-500">{formatDateTime(currentOrder.createdAt)}</p>
+                <dt className="text-xs text-neutral-500 mb-1.5">Delivery</dt>
+                <dd className="text-sm text-neutral-900 capitalize">{currentOrder.deliveryType}</dd>
+                <dd className="text-sm text-neutral-600 tabular-nums">{formatDateTime(currentOrder.createdAt)}</dd>
               </div>
-            </div>
+            </dl>
             <div className="mt-4 pt-4 border-t border-neutral-100">
-              <p className="text-xs text-neutral-500 mb-1">Requested</p>
+              <p className="text-xs text-neutral-500 mb-1.5">Requested</p>
               {currentOrder.medicines.length > 0 ? (
-                <ul className="space-y-0.5">
+                <ul className="space-y-1">
                   {currentOrder.medicines.map((m, i) => (
-                    <li key={i} className="text-sm">
-                      {m.name} <span className="text-neutral-500">x{m.quantity}</span>
+                    <li key={i} className="flex justify-between gap-3 text-sm text-neutral-900">
+                      <span className="min-w-0">{m.name}</span>
+                      <span className="figure text-neutral-500 shrink-0">×{m.quantity}</span>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="text-sm text-neutral-500">
-                  Prescription only. Read the image and compose the offer.
-                </p>
+                <p className="text-sm text-neutral-600">Prescription only. Read the image and compose the offer</p>
               )}
               {currentOrder.notes && (
-                <p className="text-xs text-neutral-500 mt-2">“{currentOrder.notes}”</p>
+                <p className="text-sm text-neutral-600 mt-3 ps-3 border-s-2 border-neutral-200">{currentOrder.notes}</p>
               )}
             </div>
-          </div>
+          </section>
 
-          {/* Inline offer form — the prescription stays visible on the left */}
+          {/* Inline offer form; on large screens the prescription stays visible beside it */}
           {canOffer && (
-            <div className="border border-neutral-200 p-5 rounded-xl bg-white">
-              <p className="text-xs text-neutral-500 mb-4 flex items-center gap-1.5">
-                <Send className="w-3.5 h-3.5" /> Your Offer
-              </p>
+            <section className="card p-4 sm:p-5" aria-labelledby="offer-title">
+              <h2 id="offer-title" className="section-title mb-4">Your offer</h2>
 
-              <div className="space-y-3">
+              {/* Column labels once on wide screens; each row labels itself on phones */}
+              <div className="hidden sm:flex items-end gap-2 mb-1.5 text-xs text-neutral-500" aria-hidden>
+                <span className="flex-1">Medicine</span>
+                <span className="w-20">Qty</span>
+                <span className="w-28">Unit price</span>
+                <span className="w-20">In stock</span>
+                <span className="w-10" />
+              </div>
+
+              <ul className="space-y-3 sm:space-y-2">
                 {meds.map((med, i) => (
-                  <div key={i} className="flex items-end gap-2">
-                    <div className="flex-1 min-w-0">
+                  <li key={i} className="flex flex-wrap sm:flex-nowrap items-center gap-2 pb-3 sm:pb-0 border-b sm:border-0 border-neutral-100 last:border-0">
+                    <div className="basis-full sm:basis-auto sm:flex-1 min-w-0">
                       {i < requestedCount ? (
-                        <p className="text-xs text-neutral-500 mb-2 truncate">
-                          {med.name}
-                        </p>
+                        <p className="text-sm text-neutral-900 sm:truncate py-1 sm:py-0">{med.name}</p>
                       ) : (
                         <Input
+                          aria-label="Medicine name"
                           placeholder="Medicine from prescription"
                           value={med.name}
                           onChange={(e) => setMed(i, { name: e.target.value })}
                         />
                       )}
                     </div>
-                    <div className="w-16">
+                    <label className="w-20 shrink-0">
+                      <span className="sm:hidden block text-xs text-neutral-500 mb-1.5">Qty</span>
                       <Input
-                        label={i === 0 ? 'Qty' : undefined}
+                        aria-label="Quantity"
                         type="number"
+                        inputMode="numeric"
                         min="1"
                         value={med.quantity}
                         onChange={(e) => setMed(i, { quantity: e.target.value })}
                       />
-                    </div>
-                    <div className="w-24">
+                    </label>
+                    <label className="flex-1 sm:flex-none sm:w-28 min-w-0">
+                      <span className="sm:hidden block text-xs text-neutral-500 mb-1.5">Unit price</span>
                       <Input
-                        label={i === 0 ? 'Unit price' : undefined}
+                        aria-label="Unit price"
                         type="number"
+                        inputMode="decimal"
                         step="0.01"
                         value={med.price}
                         onChange={(e) => setMed(i, { price: e.target.value })}
                       />
-                    </div>
-                    <label className="flex items-center gap-1 pb-3 shrink-0">
+                    </label>
+                    <label className="w-20 shrink-0 self-end sm:self-auto flex items-center gap-2 h-10 cursor-pointer">
                       <input
                         type="checkbox"
                         checked={med.inStock}
                         onChange={(e) => setMed(i, { inStock: e.target.checked })}
-                        className="w-3.5 h-3.5 accent-black"
+                        className="w-4 h-4 accent-brand-600"
                       />
-                      <span className="text-xs text-neutral-500">Stock</span>
+                      <span className="text-sm text-neutral-700 sm:sr-only">In stock</span>
                     </label>
-                    {i >= requestedCount && (
-                      <button
-                        type="button"
-                        onClick={() => setMeds((prev) => prev.filter((_, k) => k !== i))}
-                        className="pb-3 text-neutral-500 hover:text-neutral-900 transition-colors"
-                        aria-label="Remove medicine"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    )}
-                  </div>
+                    {/* Reserve the delete column on wide screens only; on phones it would squeeze the price field */}
+                    <div className={`w-10 shrink-0 self-end sm:self-auto ${i >= requestedCount ? '' : 'hidden sm:block'}`}>
+                      {i >= requestedCount && (
+                        <button
+                          type="button"
+                          onClick={() => setMeds((prev) => prev.filter((_, k) => k !== i))}
+                          className="inline-flex items-center justify-center w-10 h-10 shrink-0 rounded-lg text-neutral-500 hover:text-red-600 hover:bg-red-50 transition-colors"
+                          aria-label="Remove medicine"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      )}
+                    </div>
+                  </li>
                 ))}
-                <button
-                  type="button"
-                  onClick={() => setMeds((p) => [...p, { name: '', quantity: '1', price: '', inStock: true }])}
-                  className="text-xs text-neutral-500 hover:text-neutral-900 transition-colors inline-flex items-center gap-1.5"
-                >
-                  <Plus className="w-3.5 h-3.5" /> Add Medicine
-                </button>
-              </div>
+              </ul>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="mt-2 -ms-3"
+                onClick={() => setMeds((p) => [...p, { name: '', quantity: '1', price: '', inStock: true }])}
+              >
+                <Plus className="w-4 h-4" /> Add medicine
+              </Button>
 
               {/* Alternatives for unavailable items */}
               <div className="mt-5 pt-4 border-t border-neutral-100">
-                <p className="text-xs text-neutral-500 mb-3">
-                  Alternatives (for unavailable items)
-                </p>
-                {alternatives.map((alt, i) => (
-                  <div key={i} className="flex items-end gap-2 mb-2">
-                    <div className="flex-1">
-                      <Input
-                        placeholder="Unavailable medicine"
-                        value={alt.originalName}
-                        onChange={(e) =>
-                          setAlternatives((p) => p.map((a, k) => (k === i ? { ...a, originalName: e.target.value } : a)))
-                        }
-                      />
-                    </div>
-                    <div className="flex-1">
-                      <Input
-                        placeholder="Suggested alternative"
-                        value={alt.alternativeName}
-                        onChange={(e) =>
-                          setAlternatives((p) => p.map((a, k) => (k === i ? { ...a, alternativeName: e.target.value } : a)))
-                        }
-                      />
-                    </div>
-                    <div className="w-24">
-                      <Input
-                        placeholder="Price"
-                        type="number"
-                        step="0.01"
-                        value={alt.alternativePrice}
-                        onChange={(e) =>
-                          setAlternatives((p) => p.map((a, k) => (k === i ? { ...a, alternativePrice: e.target.value } : a)))
-                        }
-                      />
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setAlternatives((p) => p.filter((_, k) => k !== i))}
-                      className="pb-3 text-neutral-500 hover:text-neutral-900 transition-colors"
-                      aria-label="Remove alternative"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                ))}
-                <button
-                  type="button"
+                <h3 className="text-sm font-medium text-neutral-900">Alternatives</h3>
+                <p className="text-sm text-neutral-600 mt-0.5 mb-3">For items you do not have in stock</p>
+                <ul className="space-y-3 sm:space-y-2">
+                  {alternatives.map((alt, i) => (
+                    <li key={i} className="flex flex-wrap sm:flex-nowrap items-center gap-2 pb-3 sm:pb-0 border-b sm:border-0 border-neutral-100 last:border-0">
+                      <div className="basis-full sm:basis-auto sm:flex-1 min-w-0">
+                        <Input
+                          aria-label="Unavailable medicine"
+                          placeholder="Unavailable medicine"
+                          value={alt.originalName}
+                          onChange={(e) =>
+                            setAlternatives((p) => p.map((a, k) => (k === i ? { ...a, originalName: e.target.value } : a)))
+                          }
+                        />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <Input
+                          aria-label="Suggested alternative"
+                          placeholder="Suggested alternative"
+                          value={alt.alternativeName}
+                          onChange={(e) =>
+                            setAlternatives((p) => p.map((a, k) => (k === i ? { ...a, alternativeName: e.target.value } : a)))
+                          }
+                        />
+                      </div>
+                      <div className="w-24 sm:w-28 shrink-0">
+                        <Input
+                          aria-label="Alternative price"
+                          placeholder="Price"
+                          type="number"
+                          inputMode="decimal"
+                          step="0.01"
+                          value={alt.alternativePrice}
+                          onChange={(e) =>
+                            setAlternatives((p) => p.map((a, k) => (k === i ? { ...a, alternativePrice: e.target.value } : a)))
+                          }
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setAlternatives((p) => p.filter((_, k) => k !== i))}
+                        className="inline-flex items-center justify-center w-10 h-10 shrink-0 rounded-lg text-neutral-500 hover:text-red-600 hover:bg-red-50 transition-colors"
+                        aria-label="Remove alternative"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="mt-2 -ms-3"
                   onClick={() =>
                     setAlternatives((p) => [...p, { originalName: '', alternativeName: '', alternativePrice: '' }])
                   }
-                  className="text-xs text-neutral-500 hover:text-neutral-900 transition-colors inline-flex items-center gap-1.5"
                 >
-                  <Plus className="w-3.5 h-3.5" /> Add Alternative
-                </button>
+                  <Plus className="w-4 h-4" /> Add alternative
+                </Button>
               </div>
 
               {/* Availability */}
               <div className="mt-5 pt-4 border-t border-neutral-100">
-                <p className="text-xs text-neutral-500 mb-2">Availability</p>
-                <div className="flex gap-2 flex-wrap">
+                <p className="text-sm font-medium text-neutral-900 mb-2" id="availability-label">Availability</p>
+                <div className="flex gap-2 flex-wrap" role="group" aria-labelledby="availability-label">
                   {(Object.keys(AVAILABILITY_META) as OfferAvailability[]).map((key) => (
                     <button
                       key={key}
                       type="button"
+                      aria-pressed={availability === key}
                       onClick={() => setAvailabilityOverride(key === derivedAvailability ? null : key)}
-                      className={`px-3 py-1.5 border text-xs   transition-colors ${
+                      className={`h-9 px-3 rounded-lg border text-sm transition-colors ${
                         availability === key
                           ? AVAILABILITY_META[key].cls
-                          : 'border-neutral-200 text-neutral-500 hover:text-neutral-700'
+                          : 'border-neutral-200 bg-white text-neutral-600 hover:border-neutral-300 hover:text-neutral-900'
                       }`}
                     >
                       {AVAILABILITY_META[key].label}
@@ -459,49 +482,51 @@ export default function PharmacyOrderDetailPage() {
               </div>
 
               {/* Fee / ETA / notes */}
-              <div className="grid grid-cols-2 gap-3 mt-4">
+              <div className="grid grid-cols-2 gap-3 mt-5">
                 <Input
-                  label="Delivery Fee"
+                  label="Delivery fee (EGP)"
                   type="number"
+                  inputMode="decimal"
                   step="0.01"
                   value={deliveryFee}
                   onChange={(e) => setDeliveryFee(e.target.value)}
                 />
                 <Input
-                  label="Estimated Time"
+                  label="Estimated time"
                   value={estimatedTime}
                   onChange={(e) => setEstimatedTime(e.target.value)}
                   placeholder="e.g. 30 mins"
                 />
               </div>
               <div className="mt-3">
-                <label className="block text-xs text-neutral-500 mb-2">
-                  Pharmacist notes <span className="text-neutral-300 normal-case">(optional)</span>
-                </label>
-                <textarea
+                <Textarea
+                  id="pharmacist-notes"
+                  label="Pharmacist notes (optional)"
                   value={notes}
                   onChange={(e) => setNotes(e.target.value.slice(0, 500))}
                   rows={2}
-                  placeholder="e.g. Alternative has the same active ingredient…"
-                  className="w-full border border-neutral-200 p-2.5 text-sm focus:outline-none focus:border-neutral-900 transition-colors resize-none rounded-xl bg-white"
+                  placeholder="e.g. Alternative has the same active ingredient"
                 />
               </div>
 
               {/* Totals + submit */}
-              <div className="mt-4 pt-4 border-t border-neutral-100 flex items-center justify-between">
-                <div className="text-xs text-neutral-500 space-y-0.5">
-                  <p>Medicines: <span className="figure text-neutral-900 font-medium">{medsSubtotal.toFixed(2)} EGP</span></p>
-                  <p>
-                    Total with delivery:{' '}
-                    <span className="figure text-neutral-900 font-medium">{grandTotal.toFixed(2)} EGP</span>
-                  </p>
-                </div>
-                <Button onClick={handleSubmitOffer} isLoading={submitting}>
-                  <Send className="w-3.5 h-3.5" />
-                  Submit Offer
+              <div className="mt-5 pt-4 border-t border-neutral-100 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+                <dl className="text-sm space-y-1">
+                  <div className="flex justify-between sm:justify-start gap-3">
+                    <dt className="text-neutral-600">Medicines</dt>
+                    <dd className="figure text-neutral-900">{medsSubtotal.toFixed(2)} EGP</dd>
+                  </div>
+                  <div className="flex justify-between sm:justify-start gap-3">
+                    <dt className="text-neutral-600">Total with delivery</dt>
+                    <dd className="figure text-neutral-900 font-medium">{grandTotal.toFixed(2)} EGP</dd>
+                  </div>
+                </dl>
+                <Button onClick={handleSubmitOffer} isLoading={submitting} className="w-full sm:w-auto">
+                  <Send className="w-4 h-4" />
+                  Send offer
                 </Button>
               </div>
-            </div>
+            </section>
           )}
 
           {currentOrder.status === 'out_for_delivery' && (
@@ -509,22 +534,22 @@ export default function PharmacyOrderDetailPage() {
           )}
 
           {/* Post-offer lifecycle actions */}
-          <div className="flex gap-3 flex-wrap">
-            {nextStatus[currentOrder.status] && (
-              <Button onClick={() => handleStatusUpdate(nextStatus[currentOrder.status])}>
-                <ArrowRight className="w-3.5 h-3.5" />
-                Mark as {statusLabel(nextStatus[currentOrder.status] as any)}
-              </Button>
-            )}
-            {currentOrder.acceptedPharmacy && (
-              <Link href={`/pharmacy/chat/${currentOrder._id}`}>
-                <Button variant="outline">
-                  <MessageCircle className="w-3.5 h-3.5" />
-                  Chat with Patient
+          {(nextStatus[currentOrder.status] || currentOrder.acceptedPharmacy) && (
+            <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
+              {nextStatus[currentOrder.status] && (
+                <Button className="w-full sm:w-auto" onClick={() => handleStatusUpdate(nextStatus[currentOrder.status])}>
+                  <ArrowRight className="w-4 h-4 icon-directional" />
+                  Mark as {statusLabel(nextStatus[currentOrder.status] as any).toLowerCase()}
                 </Button>
-              </Link>
-            )}
-          </div>
+              )}
+              {currentOrder.acceptedPharmacy && (
+                <Link href={`/pharmacy/chat/${currentOrder._id}`} className={`${secondaryLinkClass} w-full sm:w-auto`}>
+                  <MessageCircle className="w-4 h-4" />
+                  Chat with patient
+                </Link>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </div>

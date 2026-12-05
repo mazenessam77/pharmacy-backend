@@ -10,12 +10,12 @@ import { connectSocket, disconnectSocket } from '@/lib/socket';
 
 const links: SidebarLink[] = [
   { href: '/patient/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/patient/orders', label: 'My Orders', icon: ShoppingBag },
-  { href: '/patient/orders/new', label: 'New Request', icon: PlusCircle },
+  { href: '/patient/orders', label: 'My orders', icon: ShoppingBag },
+  { href: '/patient/orders/new', label: 'New request', icon: PlusCircle },
   { href: '/patient/medicines', label: 'Medicines', icon: Pill },
   { href: '/patient/prescriptions', label: 'Prescriptions', icon: FileText },
   { href: '/patient/saved', label: 'Saved', icon: Heart },
-  { href: '/patient/side-effects', label: 'Side Effects', icon: AlertTriangle },
+  { href: '/patient/side-effects', label: 'Side effects', icon: AlertTriangle },
   { href: '/patient/chat', label: 'Messages', icon: MessageCircle },
   { href: '/patient/profile', label: 'Profile', icon: User },
 ];

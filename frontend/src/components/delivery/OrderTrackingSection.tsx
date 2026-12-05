@@ -13,7 +13,7 @@ import { STATUS_LABELS } from './steps';
 // Map libs are heavy → load only on the client, only when actually rendered.
 const TrackingMap = dynamic(() => import('./TrackingMap'), {
   ssr: false,
-  loading: () => <div className="w-full h-[320px] sm:h-[380px] rounded-2xl bg-neutral-100 animate-pulse" />,
+  loading: () => <div className="w-full h-[320px] sm:h-[380px] rounded-xl bg-neutral-100 animate-pulse" />,
 });
 
 function Shell({ children }: { children: React.ReactNode }) {
@@ -26,8 +26,8 @@ export default function OrderTrackingSection({ orderId }: { orderId: string }) {
   if (state === 'loading') {
     return (
       <Shell>
-        <div className="h-20 rounded-2xl bg-neutral-100 animate-pulse" />
-        <div className="h-[380px] rounded-2xl bg-neutral-100 animate-pulse" />
+        <div className="h-20 rounded-xl bg-neutral-100 animate-pulse" />
+        <div className="h-[320px] sm:h-[380px] rounded-xl bg-neutral-100 animate-pulse" />
       </Shell>
     );
   }
@@ -36,7 +36,7 @@ export default function OrderTrackingSection({ orderId }: { orderId: string }) {
   if (state === 'none') {
     return (
       <Shell>
-        <div className="flex items-center gap-3 bg-white border border-neutral-100 rounded-2xl shadow-sm p-5">
+        <div className="flex items-center gap-3 bg-white border border-neutral-100 rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-5">
           <div className="w-10 h-10 rounded-xl bg-brand-50 flex items-center justify-center shrink-0">
             <Truck className="w-5 h-5 text-brand-600" />
           </div>
@@ -51,7 +51,7 @@ export default function OrderTrackingSection({ orderId }: { orderId: string }) {
   if (state === 'error' || !snapshot) {
     return (
       <Shell>
-        <div className="flex items-center gap-3 bg-red-50 border border-red-100 rounded-2xl p-5">
+        <div className="flex items-center gap-3 bg-red-50 border border-red-100 rounded-xl p-5">
           <AlertCircle className="w-5 h-5 text-red-500 shrink-0" />
           <p className="text-sm text-red-700">Couldn&apos;t load live tracking. Retrying automatically…</p>
         </div>
@@ -62,7 +62,7 @@ export default function OrderTrackingSection({ orderId }: { orderId: string }) {
   if (snapshot.status === 'cancelled') {
     return (
       <Shell>
-        <div className="flex items-center gap-3 bg-white border border-neutral-100 rounded-2xl shadow-sm p-5">
+        <div className="flex items-center gap-3 bg-white border border-neutral-100 rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-5">
           <PackageX className="w-5 h-5 text-neutral-500 shrink-0" />
           <p className="text-sm text-neutral-600">This delivery was cancelled.</p>
         </div>
@@ -75,7 +75,7 @@ export default function OrderTrackingSection({ orderId }: { orderId: string }) {
   return (
     <Shell>
       {/* Status header */}
-      <div className="flex items-center justify-between gap-3 bg-white border border-neutral-100 rounded-2xl shadow-sm px-6 py-4">
+      <div className="flex items-center justify-between gap-3 bg-white border border-neutral-100 rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.04)] px-6 py-4">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-neutral-100 flex items-center justify-center shrink-0">
             <Truck className="w-5 h-5 text-neutral-600" />

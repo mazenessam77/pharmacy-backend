@@ -34,7 +34,7 @@ export function LiveTrackingInfo({
   const kmh = location?.speed != null ? `${Math.round(location.speed * 3.6)} km/h` : '—';
 
   return (
-    <div className="bg-white border border-neutral-100 rounded-2xl shadow-sm p-6">
+    <div className="bg-white border border-neutral-100 rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-6">
       <h3 className="text-sm font-medium text-neutral-900 mb-3">Live tracking</h3>
       <Row
         icon={connected ? <Wifi className="w-3.5 h-3.5 text-brand-500" /> : <WifiOff className="w-3.5 h-3.5 text-red-500" />}

@@ -22,7 +22,7 @@ function DeliveryTimelineBase({
     timeline.filter((t) => t.status === key).slice(-1)[0]?.at;
 
   return (
-    <div className="bg-white border border-neutral-100 rounded-2xl shadow-sm p-6">
+    <div className="bg-white border border-neutral-100 rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-6">
       <h3 className="text-sm font-medium text-neutral-900 mb-5">Delivery Timeline</h3>
       <ol className="relative ps-1">
         {DELIVERY_STEPS.map((step, i) => {

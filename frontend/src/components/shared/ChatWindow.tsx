@@ -97,29 +97,37 @@ export default function ChatWindow({ orderId, recipientId }: ChatWindowProps) {
   };
 
   return (
-    <div className="border border-neutral-200 flex flex-col h-[500px] rounded-xl bg-white">
-      {/* Messages */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-3">
+    // Fills the phone screen below the page header (dvh follows the on-screen
+    // keyboard); a fixed comfortable height on larger screens.
+    <div className="card flex flex-col h-[calc(100dvh-12rem)] min-h-[320px] sm:h-[560px] overflow-hidden">
+      <div className="flex-1 overflow-y-auto overscroll-contain px-3 py-4 sm:p-4 space-y-2" role="log" aria-live="polite" aria-label="Messages">
         {messages.length === 0 && (
           <div className="flex items-center justify-center h-full">
-            <p className="text-xs text-neutral-500">No messages yet</p>
+            <p className="text-sm text-neutral-500">No messages yet</p>
           </div>
         )}
         {messages.map((msg) => {
           const isMine = (typeof msg.senderId === 'string' ? msg.senderId : msg.senderId._id) === user?._id;
           return (
             <div key={msg._id} className={`flex ${isMine ? 'justify-end' : 'justify-start'}`}>
-              <div className={`max-w-[70%] px-4 py-2.5 ${isMine ? 'bg-neutral-900 text-white' : 'bg-neutral-100 text-neutral-900'}`}>
+              <div
+                className={`max-w-[85%] sm:max-w-[70%] px-3.5 py-2 rounded-2xl break-words ${
+                  isMine ? 'bg-neutral-900 text-white rounded-ee-md' : 'bg-neutral-100 text-neutral-900 rounded-es-md'
+                }`}
+              >
                 {msg.messageType === 'alternative' && msg.alternativeData ? (
-                  <div className="text-xs">
-                    <p className="text-xs opacity-60 mb-1">Alternative Suggestion</p>
-                    <p>{msg.alternativeData.originalMedicine} → {msg.alternativeData.suggestedMedicine}</p>
-                    <p className="mt-1">Price: ${msg.alternativeData.suggestedPrice}</p>
+                  <div className="text-sm">
+                    <p className={`text-xs mb-1 ${isMine ? 'text-neutral-300' : 'text-neutral-500'}`}>Suggested alternative</p>
+                    <p>
+                      {msg.alternativeData.originalMedicine} <span aria-hidden>→</span>
+                      <span className="sr-only">replaced by</span> {msg.alternativeData.suggestedMedicine}
+                    </p>
+                    <p className="mt-1 figure">{msg.alternativeData.suggestedPrice} EGP</p>
                   </div>
                 ) : (
-                  <p className="text-sm leading-relaxed">{msg.content}</p>
+                  <p className="text-sm leading-relaxed whitespace-pre-wrap">{msg.content}</p>
                 )}
-                <p className="text-xs mt-1 text-neutral-500">
+                <p className={`text-[11px] mt-1 tabular-nums ${isMine ? 'text-neutral-400 text-end' : 'text-neutral-500'}`}>
                   {formatTime(msg.createdAt)}
                 </p>
               </div>
@@ -128,30 +136,31 @@ export default function ChatWindow({ orderId, recipientId }: ChatWindowProps) {
         })}
         {typingUsers.size > 0 && (
           <div className="flex justify-start">
-            <div className="bg-neutral-100 px-4 py-2 text-xs text-neutral-500">
-              typing...
-            </div>
+            <div className="bg-neutral-100 rounded-2xl rounded-es-md px-3.5 py-2 text-sm text-neutral-500">Typing…</div>
           </div>
         )}
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Input */}
-      <div className="border-t border-neutral-200 p-3 flex gap-2">
+      <div className="border-t border-neutral-200 p-2 flex items-center gap-2">
         <input
           type="text"
           value={text}
           onChange={(e) => { setText(e.target.value); handleTypingInput(); }}
           onKeyDown={handleKeyDown}
-          placeholder="Type a message..."
-          className="flex-1 px-3 py-2 text-sm bg-transparent border-0 focus:outline-none placeholder-neutral-300"
+          placeholder="Message"
+          aria-label="Message"
+          enterKeyHint="send"
+          className="flex-1 min-w-0 h-10 px-3 rounded-lg text-sm bg-neutral-50 border border-transparent focus:bg-white focus:border-neutral-300 focus:outline-none transition-colors placeholder:text-neutral-400"
         />
         <button
+          type="button"
           onClick={handleSend}
           disabled={!text.trim() || sending}
-          className="px-4 py-2 bg-neutral-900 text-white disabled:opacity-30 transition-opacity"
+          aria-label="Send message"
+          className="inline-flex items-center justify-center w-10 h-10 shrink-0 rounded-lg bg-brand-600 text-white hover:bg-brand-700 disabled:opacity-40 disabled:pointer-events-none transition-colors"
         >
-          <Send className="w-4 h-4" />
+          <Send className="w-4 h-4 icon-directional" />
         </button>
       </div>
     </div>
