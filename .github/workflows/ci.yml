@@ -19,9 +19,7 @@ env:
   NODE_VERSION: '22'
 
 jobs:
-  # ─────────────────────────────────────────────
-  # 1. Backend — TypeScript compile check
-  # ─────────────────────────────────────────────
+ 
   backend-check:
     name: Backend Type Check
     runs-on: ubuntu-latest

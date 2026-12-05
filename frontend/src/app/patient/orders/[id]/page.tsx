@@ -17,6 +17,8 @@ import { useSavedMedicationStore } from '@/store/savedMedicationStore';
 import { MessageCircle, X, Check, Star, Pill, Truck, Calendar, StickyNote, Building2, Tag, Clock, AlertTriangle } from 'lucide-react';
 import { getSocket } from '@/lib/socket';
 import OrderTrackingSection from '@/components/delivery/OrderTrackingSection';
+import DeliveryCodeCard from '@/components/delivery/DeliveryCodeCard';
+import ReportDeliveryProblem from '@/components/delivery/ReportDeliveryProblem';
 
 export default function OrderDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -48,7 +50,7 @@ export default function OrderDetailPage() {
       const onNewResponse = (data: { response?: { orderId?: string } }) => {
         if (data.response?.orderId === id) {
           fetchResponses(id);
-          toast('New pharmacy offer received', { icon: '💊' });
+          toast.success('New pharmacy offer received');
         }
       };
       const onStatus = (data: { orderId?: string }) => {
@@ -103,16 +105,24 @@ export default function OrderDetailPage() {
     <div className="max-w-3xl">
       {/* Header */}
       <div className="mb-6">
-        <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-blue-600 mb-1">
-          Order #{currentOrder._id.slice(-8)}
+        <p className="text-xs text-neutral-500 mb-1">
+          Order <span className="figure">#{currentOrder._id.slice(-8)}</span>
         </p>
         <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-black text-neutral-900">Order Details</h1>
+          <h1 className="page-title">Order Details</h1>
           <Badge variant={statusVariant(currentOrder.status)}>
             {statusLabel(currentOrder.status)}
           </Badge>
         </div>
       </div>
+
+      {/* Proof of delivery: the code the patient gives at handover. */}
+      {currentOrder.status === 'out_for_delivery' && <DeliveryCodeCard orderId={currentOrder._id} />}
+
+      {/* Delivery problems can be reported once the order has left the pharmacy. */}
+      {['out_for_delivery', 'delivered'].includes(currentOrder.status) && (
+        <ReportDeliveryProblem orderId={currentOrder._id} />
+      )}
 
       {/* Live delivery tracking — only for delivery orders that are in motion. */}
       {currentOrder.deliveryType === 'delivery' &&
@@ -121,19 +131,19 @@ export default function OrderDetailPage() {
         )}
 
       {/* Order Info */}
-      <div className="bg-white rounded-[18px] border border-neutral-100 shadow-md p-6 mb-4">
+      <div className="bg-white rounded-2xl border border-neutral-100 shadow-sm p-6 mb-4">
         <div className="grid grid-cols-2 gap-6">
           <div>
             <div className="flex items-center gap-2 mb-3">
-              <Pill className="w-4 h-4 text-blue-600" />
-              <p className="text-[11px] uppercase tracking-widest text-neutral-500 font-medium">Medicines</p>
+              <Pill className="w-4 h-4 text-brand-600" />
+              <p className="text-xs text-neutral-500 font-medium">Medicines</p>
             </div>
             <ul className="space-y-1.5">
               {currentOrder.medicines.map((m, i) => (
-                <li key={i} className="flex items-center gap-2 text-[13px]">
-                  <span className="w-1.5 h-1.5 bg-gradient-to-br from-blue-500 to-sky-400 rounded-full shrink-0" />
+                <li key={i} className="flex items-center gap-2 text-sm">
+                  <span className="w-1.5 h-1.5 bg-brand-600 rounded-full shrink-0" />
                   <span className="font-medium">{m.name}</span>
-                  <span className="text-neutral-400">×{m.quantity}</span>
+                  <span className="text-neutral-500">×{m.quantity}</span>
                   <SaveOrderMedicineButton name={m.name} />
                 </li>
               ))}
@@ -142,44 +152,44 @@ export default function OrderDetailPage() {
           <div className="space-y-4">
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <Truck className="w-3.5 h-3.5 text-blue-600" />
-                <p className="text-[11px] uppercase tracking-widest text-neutral-500 font-medium">Delivery</p>
+                <Truck className="w-3.5 h-3.5 text-brand-600" />
+                <p className="text-xs text-neutral-500 font-medium">Delivery</p>
               </div>
-              <p className="text-[14px] capitalize pl-5 text-neutral-700">{currentOrder.deliveryType}</p>
+              <p className="text-sm capitalize ps-5 text-neutral-700">{currentOrder.deliveryType}</p>
             </div>
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <Calendar className="w-3.5 h-3.5 text-blue-600" />
-                <p className="text-[11px] uppercase tracking-widest text-neutral-500 font-medium">Date</p>
+                <Calendar className="w-3.5 h-3.5 text-brand-600" />
+                <p className="text-xs text-neutral-500 font-medium">Date</p>
               </div>
-              <p className="text-[13px] pl-5 text-neutral-700">{formatDateTime(currentOrder.createdAt)}</p>
+              <p className="text-sm ps-5 text-neutral-700">{formatDateTime(currentOrder.createdAt)}</p>
             </div>
           </div>
         </div>
         {currentOrder.notes && (
           <div className="mt-5 pt-5 border-t border-neutral-100">
             <div className="flex items-center gap-2 mb-2">
-              <StickyNote className="w-3.5 h-3.5 text-blue-600" />
-              <p className="text-[11px] uppercase tracking-widest text-neutral-500 font-medium">Notes</p>
+              <StickyNote className="w-3.5 h-3.5 text-brand-600" />
+              <p className="text-xs text-neutral-500 font-medium">Notes</p>
             </div>
-            <p className="text-[13px] text-neutral-600 pl-5">{currentOrder.notes}</p>
+            <p className="text-sm text-neutral-600 ps-5">{currentOrder.notes}</p>
           </div>
         )}
       </div>
 
       {/* Accepted Pharmacy */}
       {pharmacyInfo && (
-        <div className="rounded-[18px] border border-blue-100 bg-gradient-to-br from-blue-50 to-sky-50 shadow-md p-6 mb-4">
+        <div className="rounded-2xl border border-brand-100 bg-brand-600 shadow-sm p-6 mb-4">
           <div className="flex items-center gap-2 mb-3">
-            <Building2 className="w-4 h-4 text-blue-600" />
-            <p className="text-[11px] uppercase tracking-widest text-blue-600 font-bold">Assigned Pharmacy</p>
+            <Building2 className="w-4 h-4 text-brand-600" />
+            <p className="text-xs text-brand-600 font-medium">Assigned Pharmacy</p>
           </div>
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-[15px] font-bold text-neutral-900">{pharmacyInfo.pharmacyName}</p>
+              <p className="text-base font-medium text-neutral-900">{pharmacyInfo.pharmacyName}</p>
               <div className="flex items-center gap-1 mt-1">
                 <Star className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />
-                <span className="text-[12px] text-neutral-500">{pharmacyInfo.rating?.toFixed(1)}</span>
+                <span className="text-xs text-neutral-500">{pharmacyInfo.rating?.toFixed(1)}</span>
               </div>
             </div>
             <Link href={`/patient/chat/${currentOrder._id}`}>
@@ -196,8 +206,8 @@ export default function OrderDetailPage() {
       {responses.length > 0 && currentOrder.status !== 'cancelled' && (
         <div className="mb-4">
           <div className="flex items-center gap-2 mb-4">
-            <Tag className="w-4 h-4 text-blue-600" />
-            <p className="text-[13px] font-bold text-neutral-900">
+            <Tag className="w-4 h-4 text-brand-600" />
+            <p className="text-sm font-medium text-neutral-900">
               Pharmacy Offers ({responses.length})
             </p>
           </div>
@@ -210,9 +220,9 @@ export default function OrderDetailPage() {
             });
             const bestId = sorted.find((r) => r.status === 'offered')?._id;
             const availabilityMeta: Record<string, { label: string; cls: string }> = {
-              full: { label: 'Fully available', cls: 'text-emerald-700 bg-emerald-50 border-emerald-200' },
+              full: { label: 'Fully available', cls: 'text-brand-700 bg-brand-50 border-brand-200' },
               partial: { label: 'Partially available', cls: 'text-amber-700 bg-amber-50 border-amber-200' },
-              none: { label: 'Not available', cls: 'text-rose-700 bg-rose-50 border-rose-200' },
+              none: { label: 'Not available', cls: 'text-red-700 bg-red-50 border-red-200' },
             };
             return (
               <div className="grid md:grid-cols-2 gap-3 items-start">
@@ -224,29 +234,29 @@ export default function OrderDetailPage() {
                   return (
                     <div
                       key={resp._id}
-                      className={`bg-white rounded-[16px] border p-5 shadow-sm relative ${
-                        isAccepted ? 'border-emerald-300 bg-emerald-50/40' : 'border-neutral-100'
+                      className={`bg-white rounded-2xl border p-5 shadow-sm relative ${
+                        isAccepted ? 'border-brand-300 bg-brand-50/40' : 'border-neutral-100'
                       }`}
                     >
                       {resp._id === bestId && sorted.filter((r) => r.status === 'offered').length > 1 && (
-                        <span className="absolute -top-2.5 start-4 text-[9px] font-bold uppercase tracking-widest bg-blue-600 text-white px-2 py-0.5 rounded-full">
+                        <span className="absolute -top-2.5 start-4 text-xs font-medium bg-brand-600 text-white px-2 py-0.5 rounded-full">
                           Best price
                         </span>
                       )}
                       <div className="flex items-start justify-between mb-3">
                         <div>
-                          <p className="text-[14px] font-semibold text-neutral-800">
+                          <p className="text-sm font-medium text-neutral-800">
                             {typeof pharmacy === 'object' ? pharmacy.pharmacyName : 'Pharmacy'}
                           </p>
                           <div className="flex items-center gap-2 mt-0.5">
                             {typeof pharmacy === 'object' && pharmacy.rating > 0 && (
-                              <span className="inline-flex items-center gap-1 text-[11px] text-neutral-500">
+                              <span className="inline-flex items-center gap-1 text-xs text-neutral-500">
                                 <Star className="w-3 h-3 text-amber-400 fill-amber-400" />
                                 {pharmacy.rating.toFixed(1)}
                               </span>
                             )}
                             {resp.estimatedTime && (
-                              <span className="inline-flex items-center gap-1 text-[11px] text-neutral-400">
+                              <span className="inline-flex items-center gap-1 text-xs text-neutral-500">
                                 <Clock className="w-3 h-3" /> {resp.estimatedTime}
                               </span>
                             )}
@@ -258,30 +268,30 @@ export default function OrderDetailPage() {
                       </div>
 
                       {avail && (
-                        <span className={`inline-block text-[10px] uppercase tracking-widest border px-2 py-0.5 rounded-full mb-3 ${avail.cls}`}>
+                        <span className={`inline-block text-xs   border px-2 py-0.5 rounded-full mb-3 ${avail.cls}`}>
                           {avail.label}
                         </span>
                       )}
 
-                      <div className="space-y-1.5 mb-3 bg-neutral-50 rounded-[12px] p-3">
+                      <div className="space-y-1.5 mb-3 bg-neutral-50 rounded-xl p-3">
                         {resp.availableMeds.filter((m) => m.inStock).map((med, i) => (
-                          <div key={i} className="flex justify-between text-[13px]">
+                          <div key={i} className="flex justify-between text-sm">
                             <span className="text-neutral-700">
                               {med.name}
-                              {(med.quantity ?? 1) > 1 && <span className="text-neutral-400"> ×{med.quantity}</span>}
+                              {(med.quantity ?? 1) > 1 && <span className="text-neutral-500"> ×{med.quantity}</span>}
                             </span>
-                            <span className="font-medium text-neutral-800">
+                            <span className="figure font-medium text-neutral-800">
                               {(med.price * (med.quantity ?? 1)).toFixed(2)} EGP
                             </span>
                           </div>
                         ))}
                         {missing.length > 0 && (
                           <div className="pt-2 mt-1 border-t border-neutral-200/70">
-                            <p className="text-[10px] uppercase tracking-widest text-rose-500 mb-1 inline-flex items-center gap-1">
+                            <p className="text-xs text-red-500 mb-1 inline-flex items-center gap-1">
                               <AlertTriangle className="w-3 h-3" /> Missing
                             </p>
                             {missing.map((med, i) => (
-                              <p key={i} className="text-[12px] text-neutral-400 line-through">{med.name}</p>
+                              <p key={i} className="text-xs text-neutral-500 line-through">{med.name}</p>
                             ))}
                           </div>
                         )}
@@ -289,9 +299,9 @@ export default function OrderDetailPage() {
 
                       {resp.alternatives.length > 0 && (
                         <div className="mb-3">
-                          <p className="text-[10px] uppercase tracking-widest text-neutral-400 mb-1">Alternatives</p>
+                          <p className="text-xs text-neutral-500 mb-1">Alternatives</p>
                           {resp.alternatives.map((alt, i) => (
-                            <p key={i} className="text-[12px] text-neutral-500">
+                            <p key={i} className="text-xs text-neutral-500">
                               {alt.originalName} → <span className="text-neutral-700">{alt.alternativeName}</span> ({alt.alternativePrice} EGP)
                             </p>
                           ))}
@@ -299,14 +309,14 @@ export default function OrderDetailPage() {
                       )}
 
                       {resp.notes && (
-                        <p className="text-[12px] text-neutral-500 italic mb-3">“{resp.notes}”</p>
+                        <p className="text-xs text-neutral-500 italic mb-3">“{resp.notes}”</p>
                       )}
 
-                      <div className="pt-3 border-t border-neutral-100 space-y-0.5 text-[12px] text-neutral-500">
-                        <div className="flex justify-between"><span>Medicines</span><span>{resp.totalPrice.toFixed(2)} EGP</span></div>
-                        <div className="flex justify-between"><span>Delivery</span><span>{(resp.deliveryFee || 0).toFixed(2)} EGP</span></div>
-                        <div className="flex justify-between text-[14px] font-semibold text-neutral-900 pt-1">
-                          <span>Total</span><span>{grand(resp).toFixed(2)} EGP</span>
+                      <div className="pt-3 border-t border-neutral-100 space-y-0.5 text-xs text-neutral-500">
+                        <div className="flex justify-between"><span>Medicines</span><span className="figure">{resp.totalPrice.toFixed(2)} EGP</span></div>
+                        <div className="flex justify-between"><span>Delivery</span><span className="figure">{(resp.deliveryFee || 0).toFixed(2)} EGP</span></div>
+                        <div className="flex justify-between text-sm font-medium text-neutral-900 pt-1">
+                          <span>Total</span><span className="figure">{grand(resp).toFixed(2)} EGP</span>
                         </div>
                       </div>
 
@@ -328,7 +338,7 @@ export default function OrderDetailPage() {
       {/* Cancel Action */}
       {canCancel && (
         <div className="pt-2">
-          <Button variant="outline" onClick={() => setCancelModal(true)} className="border-neutral-200 text-neutral-900 hover:bg-black hover:border-neutral-200 hover:text-white">
+          <Button variant="outline" onClick={() => setCancelModal(true)} className="border-neutral-200 text-neutral-900 hover:bg-neutral-900 hover:border-neutral-200 hover:text-white">
             <X className="w-3.5 h-3.5" />
             Cancel Order
           </Button>

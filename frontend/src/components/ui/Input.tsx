@@ -7,36 +7,35 @@ interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   error?: string;
 }
 
+export const fieldLabel = 'block text-sm font-medium text-neutral-700 mb-1.5';
+export const fieldBase =
+  'w-full rounded-lg bg-white border text-sm text-neutral-900 placeholder:text-neutral-400 transition-[border-color,box-shadow] focus:outline-none focus:ring-2 focus:ring-brand-600/20 disabled:bg-neutral-50 disabled:text-neutral-500';
+export const fieldBorder = (error?: string) =>
+  error ? 'border-red-500 focus:border-red-500' : 'border-neutral-300 hover:border-neutral-400 focus:border-brand-600';
+export const fieldError = 'mt-1.5 text-xs text-red-600';
+
 const Input = forwardRef<HTMLInputElement, InputProps>(
-  ({ label, error, className = '', ...props }, ref) => (
-    <div className="w-full">
-      {label && (
-        <label className="block text-[11px] uppercase tracking-widest text-neutral-500 mb-2">
-          {label}
-        </label>
-      )}
-      <div className="relative">
+  ({ label, error, className = '', id, name, ...props }, ref) => {
+    const fieldId = id ?? name;
+    return (
+      <div className="w-full">
+        {label && (
+          <label htmlFor={fieldId} className={fieldLabel}>
+            {label}
+          </label>
+        )}
         <input
           ref={ref}
-          className={`peer w-full py-2.5 bg-transparent text-[14px] text-neutral-900  placeholder-neutral-300  focus:outline-none ${className}`}
+          id={fieldId}
+          name={name}
+          aria-invalid={!!error}
+          className={`${fieldBase} ${fieldBorder(error)} h-10 px-3 ${className}`}
           {...props}
         />
-        {/* static base line */}
-        <div className={`absolute bottom-0 left-0 right-0 h-px ${error ? 'bg-neutral-200' : 'bg-neutral-200 '}`} />
-        {/* animated focus / error line */}
-        <div
-          className={`absolute bottom-0 left-0 right-0 h-[1.5px] transition-transform duration-300 origin-left ${
-            error
-              ? 'bg-rose-500 scale-x-100'
-              : 'bg-blue-600 scale-x-0 peer-focus:scale-x-100'
-          }`}
-        />
+        {error && <p className={fieldError}>{error}</p>}
       </div>
-      {error && (
-        <p className="mt-1.5 text-[11px] text-rose-600 font-medium">{error}</p>
-      )}
-    </div>
-  )
+    );
+  }
 );
 
 Input.displayName = 'Input';

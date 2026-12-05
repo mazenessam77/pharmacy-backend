@@ -29,7 +29,7 @@ export default function PatientChatPage() {
   if (!pharmacyUserId) {
     return (
       <div className="max-w-3xl text-center py-16">
-        <p className="text-[12px] text-neutral-400">No pharmacy assigned to this order yet</p>
+        <p className="text-xs text-neutral-500">No pharmacy assigned to this order yet</p>
       </div>
     );
   }
@@ -38,15 +38,15 @@ export default function PatientChatPage() {
     <div className="max-w-3xl">
       <Link
         href="/patient/chat"
-        className="inline-flex items-center gap-1 text-[11px] uppercase tracking-widest text-neutral-400 hover:text-black transition-colors mb-4"
+        className="inline-flex items-center gap-1 text-xs text-neutral-500 hover:text-neutral-900 transition-colors mb-4"
       >
         <ArrowLeft className="w-3 h-3" /> Back
       </Link>
       <div className="mb-6">
-        <p className="text-[11px] uppercase tracking-widest text-neutral-400 mb-1">
-          Order #{currentOrder._id.slice(-8)}
+        <p className="text-xs text-neutral-500 mb-1">
+          Order <span className="figure">#{currentOrder._id.slice(-8)}</span>
         </p>
-        <h1 className="text-[22px] font-light uppercase tracking-wide">
+        <h1 className="page-title">
           {pharmacy?.pharmacyName || 'Pharmacy'}
         </h1>
       </div>

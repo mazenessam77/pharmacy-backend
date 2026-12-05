@@ -19,7 +19,7 @@ function FallbackPanel({ message }: { message: string }) {
   return (
     <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-neutral-50 text-center px-6">
       <MapPin className="w-6 h-6 text-neutral-300" />
-      <p className="text-[12px] text-neutral-400 max-w-[260px]">{message}</p>
+      <p className="text-xs text-neutral-500 max-w-[260px]">{message}</p>
     </div>
   );
 }
@@ -52,7 +52,7 @@ export default function TrackingMap({
     }
   }, [isLoaded, snapshot.route?.polyline]);
 
-  const wrap = 'relative w-full h-[320px] sm:h-[380px] rounded-[20px] overflow-hidden border border-neutral-100 shadow-md bg-neutral-50';
+  const wrap = 'relative w-full h-[320px] sm:h-[380px] rounded-2xl overflow-hidden border border-neutral-100 shadow-sm bg-neutral-50';
 
   if (!apiKey) {
     return (

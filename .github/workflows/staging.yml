@@ -1,0 +1,157 @@
+name: Staging — Deploy to Azure test server
+
+# Deploys a PharmaLink test copy to the Azure server at http://158.158.73.241:8080.
+#
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+  id-token: write   # keyless Azure login (OIDC)
+
+concurrency:
+  group: staging-deploy
+  # Never cancel mid-run: the firewall rule must always be cleaned up.
+  cancel-in-progress: false
+
+env:
+  PUBLIC_URL: http://158.158.73.241:8080
+  REGISTRY: ghcr.io
+  REMOTE_DIR: /var/opt/pharmalink-staging
+  NSG_RG: simon-es-rg
+  NSG_NAME: simon-nsg
+  NSG_RULE: GitHubActionsStagingSSH
+
+jobs:
+  deploy:
+    name: Build and deploy staging
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    environment:
+      name: staging
+      url: http://158.158.73.241:8080
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Deploy exactly the commit CI tested (manual runs: the chosen ref).
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Image names
+        id: img
+        run: |
+          owner="$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')"
+          sha="$(git rev-parse --short=12 HEAD)"
+          echo "backend=${REGISTRY}/${owner}/pharmalink-backend:staging-${sha}" >> "$GITHUB_OUTPUT"
+          echo "frontend=${REGISTRY}/${owner}/pharmalink-frontend:staging-${sha}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push backend
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile.prod
+          push: true
+          tags: ${{ steps.img.outputs.backend }}
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,mode=max,scope=backend
+
+      - name: Build and push frontend
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          file: ./frontend/Dockerfile.prod
+          push: true
+          tags: ${{ steps.img.outputs.frontend }}
+          build-args: |
+            NEXT_PUBLIC_API_URL=${{ env.PUBLIC_URL }}/api
+            NEXT_PUBLIC_SOCKET_URL=${{ env.PUBLIC_URL }}
+          cache-from: type=gha,scope=frontend-staging
+          cache-to: type=gha,mode=max,scope=frontend-staging
+
+      - name: Azure login (OIDC, no stored password)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Open SSH for this runner only
+        run: |
+          ip="$(curl -fsS https://api.ipify.org)"
+          echo "Runner IP: $ip"
+          # A leftover rule from an interrupted run would block the priority.
+          az network nsg rule delete -g "$NSG_RG" --nsg-name "$NSG_NAME" -n "$NSG_RULE" --only-show-errors || true
+          az network nsg rule create -g "$NSG_RG" --nsg-name "$NSG_NAME" -n "$NSG_RULE" \
+            --priority 990 --direction Inbound --access Allow --protocol Tcp \
+            --source-address-prefixes "$ip/32" --destination-port-ranges 22 \
+            --description "Temporary: GitHub Actions staging deploy run ${{ github.run_id }}" --only-show-errors -o none
+          # NSG changes take a few seconds to apply.
+          for i in $(seq 1 20); do
+            if timeout 5 bash -c "</dev/tcp/${{ secrets.STAGING_HOST }}/22" 2>/dev/null; then echo "SSH reachable"; exit 0; fi
+            sleep 3
+          done
+          echo "::error::SSH did not open in time"; exit 1
+
+      - name: Set up SSH
+        env:
+          SSH_KEY: ${{ secrets.STAGING_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.STAGING_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/staging_key
+          chmod 600 ~/.ssh/staging_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+
+      - name: Copy stack files
+        env:
+          HOST: ${{ secrets.STAGING_HOST }}
+          USER: ${{ secrets.STAGING_USER }}
+        run: |
+          scp -i ~/.ssh/staging_key -o StrictHostKeyChecking=yes \
+            deploy/staging/docker-compose.yml deploy/staging/nginx.conf deploy/staging/deploy.sh \
+            "$USER@$HOST:$REMOTE_DIR/"
+
+      - name: Deploy
+        env:
+          HOST: ${{ secrets.STAGING_HOST }}
+          USER: ${{ secrets.STAGING_USER }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s' "$GHCR_TOKEN" | ssh -i ~/.ssh/staging_key -o StrictHostKeyChecking=yes "$USER@$HOST" \
+            "GHCR_USER='${{ github.actor }}' bash $REMOTE_DIR/deploy.sh '${{ steps.img.outputs.backend }}' '${{ steps.img.outputs.frontend }}'"
+
+      - name: Check from outside
+        run: |
+          for i in $(seq 1 10); do
+            if curl -fsS -o /dev/null "$PUBLIC_URL/health"; then
+              echo "Reachable: $PUBLIC_URL"; exit 0
+            fi
+            sleep 5
+          done
+          echo "::warning::Staging is healthy on the server but not reachable from the internet. Check that port 8080 is open in the Azure network security group."
+
+      - name: Close SSH again
+        if: always()
+        run: az network nsg rule delete -g "$NSG_RG" --nsg-name "$NSG_NAME" -n "$NSG_RULE" --only-show-errors || true
+
+      - name: Remove SSH key
+        if: always()
+        run: rm -f ~/.ssh/staging_key

@@ -8,11 +8,11 @@ import { timeAgo } from './steps';
 function Row({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
     <div className="flex items-center justify-between py-2 border-b border-neutral-100 last:border-0">
-      <span className="flex items-center gap-2 text-[12px] text-neutral-500">
+      <span className="flex items-center gap-2 text-xs text-neutral-500">
         {icon}
         {label}
       </span>
-      <span className="text-[12px] font-medium text-neutral-800 tabular-nums">{value}</span>
+      <span className="text-xs font-medium text-neutral-800 tabular-nums">{value}</span>
     </div>
   );
 }
@@ -34,10 +34,10 @@ export function LiveTrackingInfo({
   const kmh = location?.speed != null ? `${Math.round(location.speed * 3.6)} km/h` : '—';
 
   return (
-    <div className="bg-white border border-neutral-100 rounded-[20px] shadow-md p-6">
-      <h3 className="text-[13px] font-bold text-neutral-900 mb-3">Live tracking</h3>
+    <div className="bg-white border border-neutral-100 rounded-2xl shadow-sm p-6">
+      <h3 className="text-sm font-medium text-neutral-900 mb-3">Live tracking</h3>
       <Row
-        icon={connected ? <Wifi className="w-3.5 h-3.5 text-emerald-500" /> : <WifiOff className="w-3.5 h-3.5 text-rose-500" />}
+        icon={connected ? <Wifi className="w-3.5 h-3.5 text-brand-500" /> : <WifiOff className="w-3.5 h-3.5 text-red-500" />}
         label="Connection"
         value={connected ? 'Live' : 'Reconnecting…'}
       />

@@ -31,6 +31,9 @@ const orderSchema = new Schema<OrderDocument>(
     notes: { type: String },
     cancelReason: { type: String },
     deliveredAt: { type: Date },
+    // Set while a delivery dispute is open; claimed atomically so an order can
+    // never have two open disputes, even before indexes are built.
+    openDisputeId: { type: Schema.Types.ObjectId, ref: 'DeliveryDispute' },
   },
   { timestamps: true }
 );

@@ -2,14 +2,14 @@
   "links": {
     "features": "Features",
     "categories": "Categories",
-    "howItWorks": "How It Works",
-    "news": "News",
+    "howItWorks": "How it works",
+    "news": "For pharmacies",
     "about": "About"
   },
   "actions": {
-    "signIn": "Sign In",
-    "getStarted": "Get Started",
-    "getStartedFree": "Get Started Free"
+    "signIn": "Sign in",
+    "getStarted": "Get started",
+    "getStartedFree": "Create an account"
   },
   "aria": {
     "openMenu": "Open menu",

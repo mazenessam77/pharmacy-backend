@@ -84,8 +84,8 @@ export default function AdminMedicinesPage() {
     <div className="max-w-4xl">
       <div className="flex items-start justify-between mb-8">
         <div>
-          <p className="text-[11px] uppercase tracking-widest text-neutral-400 mb-1">Catalog</p>
-          <h1 className="text-[28px] font-light uppercase tracking-wide">Medicines</h1>
+          <p className="text-xs text-neutral-500 mb-1">Catalog</p>
+          <h1 className="page-title">Medicines</h1>
         </div>
         <Button size="sm" onClick={openAdd}>
           <Plus className="w-3 h-3" />
@@ -104,32 +104,32 @@ export default function AdminMedicinesPage() {
       {loading ? (
         <ListSkeleton count={5} />
       ) : medicines.length === 0 ? (
-        <div className="border border-neutral-200 p-16 text-center">
+        <div className="border border-neutral-200 p-16 text-center rounded-xl bg-white">
           <Pill className="w-8 h-8 text-neutral-300 mx-auto mb-3" />
-          <p className="text-[12px] text-neutral-400">No medicines found</p>
+          <p className="text-xs text-neutral-500">No medicines found</p>
         </div>
       ) : (
-        <div className="border border-neutral-200">
+        <div className="border border-neutral-200 rounded-xl bg-white">
           <div className="grid grid-cols-12 gap-4 px-5 py-3 border-b border-neutral-200 bg-neutral-50">
-            <div className="col-span-3 text-[10px] uppercase tracking-widest text-neutral-400">Name</div>
-            <div className="col-span-3 text-[10px] uppercase tracking-widest text-neutral-400">Generic</div>
-            <div className="col-span-2 text-[10px] uppercase tracking-widest text-neutral-400">Category</div>
-            <div className="col-span-2 text-[10px] uppercase tracking-widest text-neutral-400">Rx Required</div>
-            <div className="col-span-2 text-[10px] uppercase tracking-widest text-neutral-400 text-right">Actions</div>
+            <div className="col-span-3 text-xs text-neutral-500">Name</div>
+            <div className="col-span-3 text-xs text-neutral-500">Generic</div>
+            <div className="col-span-2 text-xs text-neutral-500">Category</div>
+            <div className="col-span-2 text-xs text-neutral-500">Rx Required</div>
+            <div className="col-span-2 text-xs text-neutral-500 text-end">Actions</div>
           </div>
           {medicines.map((med) => (
             <div key={med._id} className="grid grid-cols-12 gap-4 px-5 py-4 border-b border-neutral-100 items-center">
-              <div className="col-span-3 text-[13px]">{med.name}</div>
-              <div className="col-span-3 text-[13px] text-neutral-500">{med.genericName || '—'}</div>
-              <div className="col-span-2 text-[12px] text-neutral-500">{med.category || '—'}</div>
-              <div className="col-span-2 text-[11px] uppercase tracking-widest">
+              <div className="col-span-3 text-sm">{med.name}</div>
+              <div className="col-span-3 text-sm text-neutral-500">{med.genericName || '—'}</div>
+              <div className="col-span-2 text-xs text-neutral-500">{med.category || '—'}</div>
+              <div className="col-span-2 text-xs">
                 {med.requiresPrescription ? 'Yes' : 'No'}
               </div>
               <div className="col-span-2 flex justify-end gap-2">
-                <button onClick={() => openEdit(med)} className="text-neutral-400 hover:text-black transition-colors">
+                <button onClick={() => openEdit(med)} className="text-neutral-500 hover:text-neutral-900 transition-colors">
                   <Pencil className="w-3.5 h-3.5" />
                 </button>
-                <button onClick={() => handleDelete(med._id)} className="text-neutral-400 hover:text-black transition-colors">
+                <button onClick={() => handleDelete(med._id)} className="text-neutral-500 hover:text-neutral-900 transition-colors">
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -151,7 +151,7 @@ export default function AdminMedicinesPage() {
               onChange={(e) => setForm({ ...form, requiresPrescription: e.target.checked })}
               className="w-3.5 h-3.5 accent-black"
             />
-            <span className="text-[11px] uppercase tracking-widest text-neutral-500">Requires Prescription</span>
+            <span className="text-xs text-neutral-500">Requires Prescription</span>
           </label>
           <div className="pt-2">
             <Button onClick={handleSave} className="w-full">{editItem ? 'Update' : 'Create'}</Button>

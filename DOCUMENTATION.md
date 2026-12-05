@@ -79,8 +79,8 @@ A full-stack medicine request platform that connects **patients**, **pharmacies*
 | JWT (access + refresh) | Authentication |
 | bcryptjs | Password hashing |
 | Joi + Zod | Input validation |
-| Multer + Cloudinary | File/image uploads |
-| Tesseract.js | OCR — prescription scanning |
+| Multer + Cloudinary | File/image uploads (legacy) |
+| AWS S3 (presigned URLs) | Prescription image storage |
 | Nodemailer | Email (password reset) |
 | Winston | Logging |
 | Helmet | HTTP security headers |
@@ -153,7 +153,7 @@ pharmacy-backend/
 │   │   ├── order.handler.ts    # Order events
 │   │   └── pharmacy.handler.ts # Pharmacy events
 │   ├── services/
-│   │   └── medicine-matcher.service.ts  # OCR prescription matching
+│   │   └── medicine-matcher.service.ts  # unused, left from the retired OCR feature
 │   ├── utils/
 │   │   ├── constants.ts
 │   │   ├── helpers.ts
@@ -404,8 +404,10 @@ requiresPrescription, imageUrl
 ```
 patientId → User
 orderId → Order
-imageUrl, ocrText, scannedMedicines: [{ name, quantity, confidence }]
-status: pending | processed | rejected
+imageUrl, s3Key, doctorName
+status: REVIEW_REQUIRED (new S3 uploads; reviewed manually by pharmacies;
+        APPROVED / REJECTED outcomes are planned, not implemented)
+        legacy values kept for old records: UPLOADED | QUEUED | PROCESSING | PROCESSED | FAILED
 ```
 
 ### Message
@@ -652,9 +654,12 @@ docker exec -it pharma-backend npm run seed
 ### Prescriptions — `/api/prescriptions`
 | Method | Endpoint | Access | Description |
 |---|---|---|---|
-| POST | `/upload` | Patient | Upload prescription image |
-| POST | `/scan` | Patient | OCR scan prescription → extract medicines |
+| POST | `/presign` | Patient | Get a presigned S3 upload URL |
+| POST | `/complete` | Patient | Confirm upload → creates prescription (`REVIEW_REQUIRED`) |
+| POST | `/upload` | Patient | Legacy multipart upload to Cloudinary (dev fallback, no status set) |
 | GET | `/` | Patient | List own prescriptions |
+| GET | `/:id` | Patient, Pharmacy* | Prescription detail (pharmacy: only for orders it received) |
+| GET | `/:id/image` | Patient, Pharmacy* | 302 to a 5-minute presigned S3 image URL |
 
 ### Medicines — `/api/medicines`
 | Method | Endpoint | Access | Description |

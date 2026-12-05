@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/store/authStore';
 import { useNotificationStore } from '@/store/notificationStore';
 import { Bell, LogOut, User, ChevronDown, Menu, MessageCircle } from 'lucide-react';
+import BrandMark from './BrandMark';
 
 interface NavbarProps {
   onMenuToggle?: () => void;
@@ -38,19 +39,19 @@ export default function Navbar({ onMenuToggle }: NavbarProps) {
   const canChat = user?.role === 'patient' || user?.role === 'pharmacy';
 
   return (
-    <header className="h-14 border-b border-neutral-200 bg-white flex items-center px-4 sm:px-6 justify-between sticky top-0 z-30 transition-colors duration-200">
+    <header className="h-14 border-b border-neutral-200 bg-white/95 backdrop-blur-sm flex items-center px-4 sm:px-6 justify-between sticky top-0 z-30">
       <div className="flex items-center gap-3">
         {onMenuToggle && (
           <button
             onClick={onMenuToggle}
-            className="md:hidden p-1.5 rounded-none text-neutral-500 hover:text-black hover:bg-neutral-100 transition-colors"
+            className="md:hidden p-2 -ms-2 rounded-lg text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100 transition-colors"
             aria-label="Open menu"
           >
             <Menu className="w-5 h-5" />
           </button>
         )}
-        <Link href={`${basePath}/dashboard`} className="text-[13px] font-bold text-neutral-800 tracking-tight">
-          PharmaLink
+        <Link href={`${basePath}/dashboard`} className="rounded-md">
+          <BrandMark />
         </Link>
 
         {/* Messages — quick access to conversations (patient & pharmacy) */}
@@ -58,7 +59,7 @@ export default function Navbar({ onMenuToggle }: NavbarProps) {
           <Link
             href={`${basePath}/chat`}
             aria-label="Messages"
-            className="inline-flex items-center gap-1.5 ms-1 text-[12px] font-medium text-neutral-500 hover:text-neutral-900 transition-colors"
+            className="inline-flex items-center gap-1.5 h-8 px-2 ms-2 rounded-lg text-sm text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 transition-colors"
           >
             <MessageCircle className="w-4 h-4" />
             <span className="hidden sm:inline">Messages</span>
@@ -66,12 +67,12 @@ export default function Navbar({ onMenuToggle }: NavbarProps) {
         )}
       </div>
 
-      <div className="flex items-center gap-3 sm:gap-4">
+      <div className="flex items-center gap-1">
         {/* Notifications */}
-        <Link href={`${basePath}/notifications`} className="relative text-neutral-500 hover:text-neutral-900 transition-colors">
+        <Link href={`${basePath}/notifications`} aria-label="Notifications" className="relative p-2 rounded-lg text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100 transition-colors">
           <Bell className="w-4 h-4" />
           {unreadCount > 0 && (
-            <span className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-black text-white text-[9px] rounded-none flex items-center justify-center">
+            <span className="absolute top-1 end-1 min-w-4 h-4 px-1 rounded-full bg-brand-600 text-white text-[10px] font-medium leading-4 text-center tabular-nums">
               {unreadCount > 9 ? '9+' : unreadCount}
             </span>
           )}
@@ -81,28 +82,28 @@ export default function Navbar({ onMenuToggle }: NavbarProps) {
         <div ref={menuRef} className="relative">
           <button
             onClick={() => setMenuOpen(!menuOpen)}
-            className="flex items-center gap-1.5 text-[12px] font-medium text-neutral-600 hover:text-neutral-900 transition-colors"
+            aria-expanded={menuOpen} className="flex items-center gap-1.5 h-8 px-2 rounded-lg text-sm text-neutral-700 hover:text-neutral-900 hover:bg-neutral-100 transition-colors"
           >
-            <span className="max-w-[80px] truncate">{user?.name?.split(' ')[0]}</span>
-            <ChevronDown className="w-3 h-3 shrink-0" />
+            <span className="max-w-24 truncate">{user?.name?.split(' ')[0]}</span>
+            <ChevronDown className="w-3.5 h-3.5 shrink-0 text-neutral-500" />
           </button>
 
           {menuOpen && (
-            <div className="absolute right-0 top-full mt-2 w-48 bg-white border border-neutral-200 rounded-none z-50 overflow-hidden">
+            <div className="animate-fade-in-up absolute end-0 top-full mt-2 w-48 p-1 bg-white border border-neutral-200 rounded-xl shadow-[0_8px_24px_rgba(0,0,0,0.08)] z-50">
               <Link
                 href={`${basePath}/profile`}
-                className="flex items-center gap-2 px-4 py-3 text-[12px] font-medium text-neutral-600 hover:bg-neutral-50 transition-colors"
+                className="flex items-center gap-2 h-9 px-3 rounded-lg text-sm text-neutral-700 hover:bg-neutral-100 transition-colors"
                 onClick={() => setMenuOpen(false)}
               >
-                <User className="w-3.5 h-3.5" />
+                <User className="w-4 h-4 text-neutral-500" />
                 Profile
               </Link>
               <button
                 onClick={handleLogout}
-                className="w-full flex items-center gap-2 px-4 py-3 text-[12px] font-medium text-neutral-600 hover:bg-neutral-50 transition-colors border-t border-neutral-100"
+                className="w-full flex items-center gap-2 h-9 px-3 rounded-lg text-sm text-neutral-700 hover:bg-neutral-100 transition-colors"
               >
-                <LogOut className="w-3.5 h-3.5" />
-                Sign Out
+                <LogOut className="w-4 h-4 text-neutral-500" />
+                Sign out
               </button>
             </div>
           )}

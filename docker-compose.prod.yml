@@ -2,10 +2,7 @@ version: '3.8'
 
 services:
   mongodb:
-    # No published ports: the Rx-processing Lambda that needed VPC access to
-    # 27017 was retired 2026-07-02, so only containers on the compose network
-    # may reach Mongo. (The matching Lambda-SG ingress rule should be deleted
-    # in AWS as part of the Rx-pipeline teardown.)
+
     ports: !override []
     deploy:
       resources:

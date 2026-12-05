@@ -22,8 +22,8 @@ function DeliveryTimelineBase({
     timeline.filter((t) => t.status === key).slice(-1)[0]?.at;
 
   return (
-    <div className="bg-white border border-neutral-100 rounded-[20px] shadow-md p-6">
-      <h3 className="text-[13px] font-bold text-neutral-900 mb-5">Delivery Timeline</h3>
+    <div className="bg-white border border-neutral-100 rounded-2xl shadow-sm p-6">
+      <h3 className="text-sm font-medium text-neutral-900 mb-5">Delivery Timeline</h3>
       <ol className="relative ps-1">
         {DELIVERY_STEPS.map((step, i) => {
           const done = i < active;
@@ -34,15 +34,15 @@ function DeliveryTimelineBase({
               {/* connector */}
               {i < DELIVERY_STEPS.length - 1 && (
                 <span
-                  className={`absolute start-[11px] top-6 bottom-0 w-px ${done ? 'bg-blue-600' : 'bg-neutral-200'}`}
+                  className={`absolute start-[11px] top-6 bottom-0 w-px ${done ? 'bg-brand-600' : 'bg-neutral-200'}`}
                 />
               )}
               <span
-                className={`relative z-10 mt-0.5 w-[23px] h-[23px] shrink-0 rounded-full flex items-center justify-center text-[10px] font-bold ${
+                className={`relative z-10 mt-0.5 w-[23px] h-[23px] shrink-0 rounded-full flex items-center justify-center text-xs font-medium ${
                   done
-                    ? 'bg-blue-600 text-white'
+                    ? 'bg-brand-600 text-white'
                     : current
-                      ? 'bg-blue-50 text-blue-600 ring-2 ring-blue-600 animate-pulse'
+                      ? 'bg-brand-50 text-brand-600 ring-2 ring-brand-600 animate-pulse'
                       : 'bg-white text-neutral-300 ring-2 ring-neutral-200'
                 }`}
               >
@@ -50,11 +50,11 @@ function DeliveryTimelineBase({
               </span>
               <div className="flex-1 flex items-center justify-between gap-2">
                 <p
-                  className={`text-[13px] ${current ? 'font-bold text-neutral-900' : done ? 'font-medium text-neutral-700' : 'text-neutral-400'}`}
+                  className={`text-sm ${current ? 'font-medium text-neutral-900' : done ? 'font-medium text-neutral-700' : 'text-neutral-500'}`}
                 >
                   {step.label}
                 </p>
-                {at && <span className="text-[11px] text-neutral-400 tabular-nums">{fmt(at)}</span>}
+                {at && <span className="text-xs text-neutral-500 tabular-nums">{fmt(at)}</span>}
               </div>
             </li>
           );

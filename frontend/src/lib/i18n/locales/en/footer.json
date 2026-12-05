@@ -7,9 +7,9 @@
   },
   "platform": "Platform",
   "links": {
-    "signIn": "Sign In",
-    "registerPatient": "Register as Patient",
-    "registerPharmacy": "Register Pharmacy"
+    "signIn": "Sign in",
+    "registerPatient": "Register as patient",
+    "registerPharmacy": "Register pharmacy"
   },
   "copyright": "© {{year}} PharmaLink. All rights reserved.",
   "slogan": "Your health, delivered."

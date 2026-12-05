@@ -1,5 +1,8 @@
 import { Router } from 'express';
 import * as adminController from '../controllers/admin.controller';
+import { validate } from '../middleware/validate';
+import * as podController from '../controllers/proofOfDelivery.controller';
+import { resolveDisputeSchema } from '../validations/proofOfDelivery.validation';
 import { authenticate } from '../middleware/authenticate';
 import { authorize } from '../middleware/authorize';
 
@@ -19,6 +22,8 @@ router.delete('/users/:id', adminController.deleteUser);
 router.get('/orders', adminController.getAllOrders);
 router.get('/orders/:id', adminController.getOrderDetails);
 router.delete('/orders/:id', adminController.deleteOrder);
+router.get('/disputes', podController.listDisputes);
+router.patch('/disputes/:id', validate(resolveDisputeSchema), podController.resolveDispute);
 
 // Medicine catalog CRUD
 router.post('/medicines', adminController.createMedicine);

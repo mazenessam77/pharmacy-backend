@@ -11,6 +11,7 @@ import { prescriptionService } from '@/lib/services/prescriptionService';
 import { metaFor } from '@/lib/prescriptionStatus';
 import { formatDateTime } from '@/lib/helpers';
 import { Prescription } from '@/types';
+import PageHeader from '@/components/shared/PageHeader';
 
 export default function PrescriptionsPage() {
   const { items, loading, loaded, fetchList } = usePrescriptionStore();
@@ -43,44 +44,34 @@ export default function PrescriptionsPage() {
 
   return (
     <div className="max-w-4xl">
-      {/* Hero */}
-      <div className="relative overflow-hidden rounded-[24px] text-white p-7 mb-6 bg-gradient-to-br from-violet-600 via-purple-600 to-fuchsia-600 shadow-[0_30px_70px_-25px_rgba(147,51,234,0.55)]">
-        <div className="absolute inset-0 opacity-25 pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle at 85% 15%, rgba(255,255,255,0.5) 0%, transparent 45%)' }} />
-        <div className="relative">
-          <div className="inline-flex items-center gap-1.5 bg-white/15 rounded-full px-3 py-1 text-[10px] font-semibold uppercase tracking-widest mb-3">
-            <FileText className="w-3 h-3" />
-            Prescriptions
-          </div>
-          <h1 className="text-[26px] font-black leading-tight">My Prescriptions</h1>
-          <p className="text-white/80 mt-1.5 text-[13px] max-w-md">
-            Upload a prescription and attach it to an order — pharmacies review the image and reply with availability and prices.
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        title="Prescriptions"
+        description="Upload a prescription and attach it to an order. Pharmacies read the image and reply with availability and prices."
+      />
 
       {/* Uploader */}
-      <label className="flex items-center justify-between gap-4 rounded-[16px] border border-neutral-200 bg-white shadow-sm p-5 mb-6 cursor-pointer hover:border-violet-300 hover:shadow-md transition-all">
+      <label className="flex items-center justify-between gap-4 rounded-2xl border border-neutral-200 bg-white shadow-sm p-5 mb-6 cursor-pointer hover:border-brand-300 transition-colors">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-[12px] bg-gradient-to-br from-violet-600 to-fuchsia-600 text-white flex items-center justify-center shadow-sm">
+          <div className="w-10 h-10 rounded-xl bg-neutral-100 text-neutral-600 flex items-center justify-center shadow-sm">
             {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
           </div>
           <div>
-            <p className="text-[13px] font-bold">{uploading ? 'Uploading…' : 'Upload a prescription'}</p>
-            <p className="text-[11px] text-neutral-500">JPG, PNG or WebP — shared only with pharmacies you order from</p>
+            <p className="text-sm font-medium">{uploading ? 'Uploading…' : 'Upload a prescription'}</p>
+            <p className="text-xs text-neutral-500">JPG, PNG or WebP — shared only with pharmacies you order from</p>
           </div>
         </div>
-        <span className="text-[11px] font-bold uppercase tracking-widest text-violet-600">Choose file</span>
+        <span className="text-xs font-medium text-brand-600">Choose file</span>
         <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={onPick} disabled={uploading} />
       </label>
 
       {loading && !loaded ? (
         <div className="space-y-4">{[1, 2, 3].map((i) => <CardSkeleton key={i} />)}</div>
       ) : items.length === 0 ? (
-        <div className="rounded-[20px] border border-neutral-100 bg-white shadow-md py-16 text-center">
-          <div className="w-16 h-16 rounded-[18px] flex items-center justify-center mx-auto mb-4 bg-gradient-to-br from-violet-500 to-fuchsia-600 shadow-md">
-            <FileText className="w-7 h-7 text-white" />
+        <div className="rounded-2xl border border-neutral-100 bg-white shadow-sm py-16 text-center">
+          <div className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4 bg-neutral-100">
+            <FileText className="w-7 h-7 text-neutral-600" />
           </div>
-          <p className="text-[13px] text-neutral-500">No prescriptions yet — upload one above to get started.</p>
+          <p className="text-sm text-neutral-500">No prescriptions yet — upload one above to get started.</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -98,16 +89,16 @@ function PrescriptionRow({ p }: { p: Prescription }) {
   return (
     <Link
       href={`/patient/prescriptions/${p._id}`}
-      className="block rounded-[16px] border border-neutral-100 bg-white shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all p-5"
+      className="block rounded-2xl border border-neutral-100 bg-white shadow-sm transition-colors p-5"
     >
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-10 h-10 rounded-[12px] bg-gradient-to-br from-violet-500 to-fuchsia-600 shadow-sm flex items-center justify-center shrink-0">
-            <FileText className="w-4 h-4 text-white" />
+          <div className="w-10 h-10 rounded-xl bg-neutral-100 flex items-center justify-center shrink-0">
+            <FileText className="w-4 h-4 text-neutral-600" />
           </div>
           <div className="min-w-0">
-            <p className="text-[13px] font-bold text-neutral-900">Prescription #{p._id.slice(-6)}</p>
-            <p className="text-[11px] text-neutral-500">{formatDateTime(p.createdAt)}</p>
+            <p className="text-sm font-medium text-neutral-900">Prescription <span className="figure">#{p._id.slice(-6)}</span></p>
+            <p className="text-xs text-neutral-500">{formatDateTime(p.createdAt)}</p>
           </div>
         </div>
         <div className="flex items-center gap-3 shrink-0">
@@ -116,7 +107,7 @@ function PrescriptionRow({ p }: { p: Prescription }) {
         </div>
       </div>
 
-      <div className="mt-3 flex items-center justify-between text-[11px] text-neutral-500">
+      <div className="mt-3 flex items-center justify-between text-xs text-neutral-500">
         <span>{meta.hint}</span>
         {p.status === 'PROCESSED' && <span className="inline-flex items-center gap-1 font-medium text-neutral-700"><Pill className="w-3 h-3" />{medCount} medicine{medCount === 1 ? '' : 's'}</span>}
       </div>

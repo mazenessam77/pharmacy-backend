@@ -62,7 +62,7 @@ default Node metrics. *Route label must be the template (`/api/orders/:id`).*
 **Infra:** HighCPU(>85%/5m), HighMemory(MemAvail<12%/5m), HighDisk(>80%/10m),
 TargetDown/ExporterDown(up==0/2m), ContainerDown, MongoDBUnavailable,
 RedisUnavailable. **App:** HighErrorRate(5xx>5%/5m), HighLatency(p95>1s/5m),
-AuthFailureSpike, PaymentFailures, OrderProcessingFailures, PrescriptionDLQGrowing.
+AuthFailureSpike, PaymentFailures, OrderProcessingFailures.
 Alertmanager: group by alertname+severity, inhibit app alerts when host/container down.
 
 ## Dashboard strategy
@@ -70,12 +70,12 @@ Alertmanager: group by alertname+severity, inhibit app alerts when host/containe
 MongoDB **2583**/7353, Redis **763**/11835, Nginx Exporter **12708**, Node.js App
 **11159**/14058, Prometheus **3662**, Alertmanager **9578**.
 **Custom (build):** Pharmacy Ops Overview (orders/min, completed/failed, payment +
-auth failures, prescription funnel + DLQ, active users); API Health/SLO (per-route
-p95/p99, error budget, in-flight); Prescription Pipeline (upload→processed funnel,
-Lambda errors, SQS/DLQ depth).
+auth failures, prescription uploads + awaiting-review count, active users); API
+Health/SLO (per-route p95/p99, error budget, in-flight); Prescription Review
+(presign→complete funnel, REVIEW_REQUIRED backlog, S3 presign errors).
 
 ## Future (Phase 9) — extensible without redesign
 Grafana = single pane → Loki & Tempo plug in as datasources; A's compose just
-gains containers; backend/Lambda already log structured JSON (Promtail/Loki
+gains containers; backend already logs structured JSON (Promtail/Loki
 ingest as-is); OpenTelemetry SDK adds trace IDs to correlate logs↔traces↔metrics;
 prom-client histograms can later carry trace exemplars.

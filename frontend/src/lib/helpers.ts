@@ -3,10 +3,10 @@ import { OrderStatus } from '@/types';
 export function statusLabel(status: OrderStatus): string {
   const map: Record<OrderStatus, string> = {
     pending: 'Pending',
-    offered: 'Offers Available',
+    offered: 'Offers available',
     confirmed: 'Confirmed',
     preparing: 'Preparing',
-    out_for_delivery: 'Out for Delivery',
+    out_for_delivery: 'Out for delivery',
     delivered: 'Delivered',
     cancelled: 'Cancelled',
   };
@@ -14,7 +14,7 @@ export function statusLabel(status: OrderStatus): string {
 }
 
 export function statusVariant(status: OrderStatus) {
-  if (status === 'delivered') return 'success' as const;
+  if (status === 'delivered' || status === 'offered') return 'success' as const;
   if (status === 'cancelled') return 'danger' as const;
   if (['preparing', 'out_for_delivery', 'confirmed'].includes(status)) return 'warning' as const;
   return 'default' as const;

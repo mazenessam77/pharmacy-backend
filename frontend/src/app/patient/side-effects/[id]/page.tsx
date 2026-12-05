@@ -5,7 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import {
   AlertTriangle,
   Pill,
-  Sparkles,
+  Lightbulb,
   ArrowLeft,
   CheckCircle2,
   XCircle,
@@ -48,9 +48,9 @@ interface Report {
 }
 
 const severityColors: Record<Report['severity'], string> = {
-  mild: 'bg-emerald-100 text-emerald-700',
+  mild: 'bg-brand-100 text-brand-700',
   moderate: 'bg-amber-100 text-amber-700',
-  severe: 'bg-rose-100 text-rose-700',
+  severe: 'bg-red-100 text-red-700',
 };
 
 export default function SideEffectReportDetailPage() {
@@ -120,29 +120,29 @@ export default function SideEffectReportDetailPage() {
   };
 
   const statusColor: Record<Report['status'], string> = {
-    pending_ai: 'bg-blue-50 text-blue-700 border-blue-200',
+    pending_ai: 'bg-brand-50 text-brand-700 border-brand-200',
     pending_review: 'bg-amber-50 text-amber-700 border-amber-200',
-    approved: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    rejected: 'bg-rose-50 text-rose-700 border-rose-200',
+    approved: 'bg-brand-50 text-brand-700 border-brand-200',
+    rejected: 'bg-red-50 text-red-700 border-red-200',
   };
 
   return (
     <div className="max-w-3xl">
       <button
         onClick={() => router.push('/patient/side-effects')}
-        className="mb-6 inline-flex items-center gap-2 text-[12px] font-semibold text-neutral-500 hover:text-neutral-900 transition-colors"
+        className="mb-6 inline-flex items-center gap-2 text-xs font-medium text-neutral-500 hover:text-neutral-900 transition-colors"
       >
         <ArrowLeft className="w-4 h-4" />
         Back to reports
       </button>
 
       {/* Status banner */}
-      <div className={`rounded-[16px] border-2 p-5 mb-6 ${statusColor[report.status]}`}>
+      <div className={`rounded-2xl border-2 p-5 mb-6 ${statusColor[report.status]}`}>
         <div className="flex items-center gap-3">
           <StatusIcon className="w-6 h-6 shrink-0" />
           <div>
-            <p className="text-[14px] font-bold">{statusLabel[report.status]}</p>
-            <p className="text-[11px] opacity-80 mt-0.5">
+            <p className="text-sm font-medium">{statusLabel[report.status]}</p>
+            <p className="text-xs opacity-80 mt-0.5">
               Submitted {formatDate(report.createdAt)}
             </p>
           </div>
@@ -150,30 +150,30 @@ export default function SideEffectReportDetailPage() {
       </div>
 
       {/* Report info */}
-      <div className="bg-white rounded-[20px] border border-neutral-100 shadow-md p-6 mb-6">
+      <div className="bg-white rounded-2xl border border-neutral-100 shadow-sm p-6 mb-6">
         <div className="flex items-start gap-4 mb-5">
-          <div className="w-12 h-12 rounded-[14px] bg-gradient-to-br from-orange-400 to-rose-600 shadow-md flex items-center justify-center shrink-0">
-            <Pill className="w-6 h-6 text-white" />
+          <div className="w-12 h-12 rounded-xl bg-neutral-100 flex items-center justify-center shrink-0">
+            <Pill className="w-6 h-6 text-neutral-600" />
           </div>
           <div className="flex-1">
-            <h2 className="text-[18px] font-black text-neutral-900">
+            <h2 className="text-lg font-medium text-neutral-900">
               {report.medicineName}
             </h2>
             {report.condition && (
-              <p className="text-[12px] text-neutral-500 mt-1">
-                Treating: <span className="font-semibold">{report.condition}</span>
+              <p className="text-xs text-neutral-500 mt-1">
+                Treating: <span className="font-medium">{report.condition}</span>
               </p>
             )}
           </div>
           <span
-            className={`px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wide ${severityColors[report.severity]}`}
+            className={`px-3 py-1 rounded-full text-xs font-medium   ${severityColors[report.severity]}`}
           >
             {report.severity}
           </span>
         </div>
 
         <div>
-          <p className="text-[10px] uppercase tracking-widest font-bold text-neutral-500 mb-2 flex items-center gap-1.5">
+          <p className="text-xs font-medium text-neutral-500 mb-2 flex items-center gap-1.5">
             <AlertTriangle className="w-3 h-3" />
             Reported Side Effects
           </p>
@@ -181,7 +181,7 @@ export default function SideEffectReportDetailPage() {
             {report.sideEffects.map((s) => (
               <span
                 key={s}
-                className="bg-rose-50 text-rose-700 text-[11px] font-semibold px-2.5 py-1 rounded-full border border-rose-200"
+                className="bg-red-50 text-red-700 text-xs font-medium px-2.5 py-1 rounded-full border border-red-200"
               >
                 {s}
               </span>
@@ -190,25 +190,25 @@ export default function SideEffectReportDetailPage() {
         </div>
 
         {report.notes && (
-          <div className="mt-4 p-3 rounded-none bg-neutral-50 border border-neutral-200">
-            <p className="text-[10px] uppercase tracking-widest font-bold text-neutral-500 mb-1">
+          <div className="mt-4 p-3 bg-neutral-50 border border-neutral-200 rounded-xl">
+            <p className="text-xs font-medium text-neutral-500 mb-1">
               Patient Notes
             </p>
-            <p className="text-[13px] text-neutral-700">{report.notes}</p>
+            <p className="text-sm text-neutral-700">{report.notes}</p>
           </div>
         )}
       </div>
 
       {/* AI recommendation */}
-      <div className="bg-white rounded-[20px] border border-neutral-100 shadow-md p-6 mb-6">
+      <div className="bg-white rounded-2xl border border-neutral-100 shadow-sm p-6 mb-6">
         <div className="flex items-center justify-between mb-5">
           <div className="flex items-center gap-2">
-            <div className="w-9 h-9 rounded-[12px] bg-gradient-to-br from-violet-500 to-fuchsia-600 shadow-md flex items-center justify-center">
-              <Sparkles className="w-4 h-4 text-white" />
+            <div className="w-9 h-9 rounded-xl bg-neutral-100 flex items-center justify-center">
+              <Lightbulb className="w-4 h-4 text-neutral-600" />
             </div>
             <div>
-              <h3 className="text-[15px] font-bold text-neutral-900">AI Recommendation</h3>
-              <p className="text-[10px] text-neutral-400">
+              <h3 className="text-base font-medium text-neutral-900">AI Recommendation</h3>
+              <p className="text-xs text-neutral-500">
                 Powered by Claude
               </p>
             </div>
@@ -217,7 +217,7 @@ export default function SideEffectReportDetailPage() {
             <button
               onClick={handleRegenerate}
               disabled={regenerating}
-              className="text-[11px] font-semibold text-neutral-900 hover:text-neutral-900 inline-flex items-center gap-1.5 disabled:opacity-50"
+              className="text-xs font-medium text-neutral-900 hover:text-neutral-900 inline-flex items-center gap-1.5 disabled:opacity-50"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${regenerating ? 'animate-spin' : ''}`} />
               Regenerate
@@ -228,7 +228,7 @@ export default function SideEffectReportDetailPage() {
         {!report.aiRecommendation || report.aiRecommendation.alternatives.length === 0 ? (
           <div className="py-8 text-center">
             <Loader2 className="w-6 h-6 animate-spin text-neutral-900 mx-auto mb-3" />
-            <p className="text-[12px] text-neutral-500">
+            <p className="text-xs text-neutral-500">
               {report.status === 'pending_ai'
                 ? 'AI is analyzing your case...'
                 : 'No alternatives generated. Try regenerating.'}
@@ -237,8 +237,8 @@ export default function SideEffectReportDetailPage() {
         ) : (
           <>
             {report.aiRecommendation.summary && (
-              <div className="mb-5 p-4 rounded-none border border-neutral-200">
-                <p className="text-[13px] text-neutral-700 leading-relaxed">
+              <div className="mb-5 p-4 border border-neutral-200 rounded-xl bg-white">
+                <p className="text-sm text-neutral-700 leading-relaxed">
                   {report.aiRecommendation.summary}
                 </p>
               </div>
@@ -248,19 +248,19 @@ export default function SideEffectReportDetailPage() {
               {report.aiRecommendation.alternatives.map((alt, i) => (
                 <div
                   key={i}
-                  className="p-4 rounded-[14px] border border-neutral-100 bg-white shadow-sm hover:shadow-md hover:border-emerald-200 transition-all duration-200"
+                  className="p-4 rounded-xl border border-neutral-100 bg-white shadow-sm hover:border-brand-200 transition-colors duration-200"
                 >
                   <div className="flex items-start justify-between gap-3 mb-2">
                     <div className="flex items-start gap-3 flex-1">
-                      <div className="w-8 h-8 rounded-[10px] bg-gradient-to-br from-emerald-400 to-teal-600 shadow-sm flex items-center justify-center shrink-0">
-                        <CheckCircle2 className="w-4 h-4 text-white" />
+                      <div className="w-8 h-8 rounded-lg bg-neutral-100 flex items-center justify-center shrink-0">
+                        <CheckCircle2 className="w-4 h-4 text-neutral-600" />
                       </div>
                       <div className="flex-1">
-                        <p className="text-[14px] font-bold text-neutral-800">
+                        <p className="text-sm font-medium text-neutral-800">
                           {alt.name}
                         </p>
                         {alt.genericName && (
-                          <p className="text-[11px] text-neutral-500 mt-0.5">
+                          <p className="text-xs text-neutral-500 mt-0.5">
                             Generic: {alt.genericName}
                           </p>
                         )}
@@ -270,10 +270,10 @@ export default function SideEffectReportDetailPage() {
                       <Badge variant="warning">Rx Required</Badge>
                     )}
                   </div>
-                  <p className="text-[12px] text-neutral-600 leading-relaxed mb-2 ml-11">
+                  <p className="text-xs text-neutral-600 leading-relaxed mb-2 ms-11">
                     {alt.reason}
                   </p>
-                  <div className="ml-11 inline-flex items-center gap-1.5 text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
+                  <div className="ms-11 inline-flex items-center gap-1.5 text-xs font-medium text-brand-700 bg-brand-50 px-2.5 py-1 rounded-full">
                     <ShieldCheck className="w-3 h-3" />
                     Avoids: {alt.avoidedSideEffect}
                   </div>
@@ -282,8 +282,8 @@ export default function SideEffectReportDetailPage() {
             </div>
 
             {report.aiRecommendation.disclaimer && (
-              <div className="mt-5 p-3 rounded-none bg-neutral-100 border border-neutral-200">
-                <p className="text-[11px] text-neutral-900 flex items-start gap-2">
+              <div className="mt-5 p-3 bg-neutral-100 border border-neutral-200 rounded-xl">
+                <p className="text-xs text-neutral-900 flex items-start gap-2">
                   <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
                   <span>{report.aiRecommendation.disclaimer}</span>
                 </p>
@@ -295,14 +295,14 @@ export default function SideEffectReportDetailPage() {
 
       {/* Doctor notes */}
       {report.doctorNotes && (
-        <div className="bg-white rounded-[20px] border border-neutral-100 shadow-md p-6">
+        <div className="bg-white rounded-2xl border border-neutral-100 shadow-sm p-6">
           <div className="flex items-center gap-2 mb-3">
             <ScrollText className="w-4 h-4 text-neutral-900" />
-            <h3 className="text-[14px] font-bold text-neutral-800">
+            <h3 className="text-sm font-medium text-neutral-800">
               Pharmacist Notes
             </h3>
           </div>
-          <p className="text-[13px] text-neutral-700 leading-relaxed">
+          <p className="text-sm text-neutral-700 leading-relaxed">
             {report.doctorNotes}
           </p>
         </div>

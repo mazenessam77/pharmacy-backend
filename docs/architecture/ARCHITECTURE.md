@@ -1,4 +1,59 @@
-# PharmaLink — Production Architecture (ECS Fargate Microservices)
+# PharmaLink — Architecture
+
+## 0. Current production (what is actually running)
+
+> Sections 1–8 below describe the **target** ECS Fargate design. It is **not
+> deployed**. What runs today is a single-host Docker Compose stack.
+
+```
+Cloudflare (Free, proxied, Full Strict) ──► EC2 t4g.small (eu-west-2, SG = Cloudflare IPs only)
+                                             └─ nginx :80/:443 ─► Next.js frontend
+                                                              └─► Express backend ─► MongoDB, Redis (containers)
+                                                                        │
+                                                                        └─► S3 (private prescriptions bucket, via instance role)
+Monitoring: separate EC2 (Prometheus/Grafana/Alertmanager), scrapes the app host over private IP.
+Deploys: GitHub Actions → OIDC role → SSM Run Command → scripts/deploy.sh on the host.
+Backups: scripts/backup-mongo.py → daily mongodump to S3 (30-day lifecycle).
+```
+
+### Prescription workflow
+
+![PharmaLink prescription workflow](./prescription-workflow-review.png)
+
+| Step | What happens |
+|---|---|
+| **1. Prescription Upload** | Patient uploads a prescription image through the app. |
+| **2. Amazon S3** | The image is uploaded straight to the private S3 bucket using a pre-signed URL (`POST /api/prescriptions/presign`, then browser `PUT`). |
+| **3. Backend & MongoDB** | `POST /api/prescriptions/complete` → backend confirms the object exists and creates a Prescription record linked to the **patient ID** and **S3 object key**. |
+| **4. REVIEW_REQUIRED** *(Pending Review)* | The prescription awaits pharmacist review. The patient attaches it to an order, which is distributed to pharmacies in the patient's governorate. |
+| **5. Pharmacist Review** | A pharmacy that received the order views the image (5-minute pre-signed GET, `GET /api/prescriptions/:id/image`) and reads the prescribed medication from it. No text is extracted automatically. |
+| **APPROVED / REJECTED** *(planned)* | Review outcome. **Not implemented yet:** today the prescription stays `REVIEW_REQUIRED` and the pharmacist answers with an offer on the order (OrderResponse). |
+
+```mermaid
+flowchart LR
+    U["1. Prescription Upload<br/>patient, app"] -->|pre-signed PUT| S3[("2. Amazon S3<br/>private bucket")]
+    S3 -->|then app calls POST /complete| BE["3. Backend & MongoDB<br/>record: patientId + s3Key"]
+    subgraph PR["Pending Review"]
+        RR["4. REVIEW_REQUIRED"]
+    end
+    BE --> RR
+    RR --> PH["5. Pharmacist Review<br/>views image, reads meds"]
+    PH -. approve .-> AP["APPROVED (planned)"]
+    PH -. reject .-> RJ["REJECTED (planned)"]
+```
+
+Regenerate the PNG with `python3 docs/architecture/prescription_workflow.py`.
+
+There is **no queue, worker or Lambda** in this flow. The earlier
+`S3 → SQS → prescription-processor Lambda` pipeline (PRs #47/#49) was retired
+in #65. The other status values (`UPLOADED`, `QUEUED`, `PROCESSING`,
+`PROCESSED`, `FAILED`) remain in the schema only so records created by that
+pipeline still load. A legacy multipart route (`POST /api/prescriptions/upload`,
+Cloudinary, no status set) is kept as a dev fallback; the app uses the S3 flow.
+
+---
+
+# Target architecture (ECS Fargate Microservices) — not deployed
 
 > Refactor of the original EC2 Auto Scaling Group design into a modern,
 > production-grade microservices architecture on **Amazon ECS / AWS Fargate**,

@@ -10,16 +10,20 @@
     scroll-behavior: smooth;
   }
   body {
-    @apply bg-white text-black antialiased;
-    font-family: var(--font-sans, 'Helvetica Neue', Helvetica, Arial, sans-serif);
-    -webkit-font-smoothing: antialiased;
+    @apply bg-white text-neutral-900 antialiased;
+    font-feature-settings: 'kern';
   }
-  /* Arabic typography — Latin UI fonts render Arabic poorly; use a cross-OS
-     Arabic-capable stack only when the document is in Arabic. */
-  :lang(ar),
-  [dir='rtl'] {
-    font-family: 'Segoe UI', Tahoma, 'Geeza Pro', 'Noto Sans Arabic', 'Cairo',
-      'Helvetica Neue', Arial, sans-serif;
+  /* Arabic: Plex Sans Arabic comes from the font stack (Plex Sans has no Arabic
+     glyphs, so the browser falls through to it). Arabic needs more line height
+     for dots and vowel marks, and letter spacing always 0 so joined letters
+     never pull apart. */
+  :lang(ar) body,
+  [dir='rtl'] body {
+    line-height: 1.7;
+  }
+  :lang(ar) *,
+  [dir='rtl'] * {
+    letter-spacing: 0 !important;
   }
   /* Keep Latin/number runs (emails, codes) LTR even inside an RTL document. */
   [dir='rtl'] .force-ltr {
@@ -27,47 +31,56 @@
     unicode-bidi: isolate;
   }
   ::selection {
-    @apply bg-black text-white;
+    @apply bg-brand-100 text-brand-900;
   }
-  /* Thin square scrollbar */
-  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  :focus-visible {
+    @apply outline-none ring-2 ring-brand-600/40 ring-offset-2 ring-offset-white;
+  }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
   ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { @apply bg-neutral-300; }
+  ::-webkit-scrollbar-thumb { @apply bg-neutral-300 rounded-full; }
   ::-webkit-scrollbar-thumb:hover { @apply bg-neutral-400; }
 }
 
+@layer components {
+  /* Raised card on the app background: white, hairline, small neutral shadow. */
+  .card {
+    @apply bg-white border border-neutral-200 rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.04)];
+  }
+  /* Headings: hierarchy from size and colour, weight 500 at most. */
+  .page-title {
+    @apply text-[28px] leading-9 font-medium text-neutral-900;
+  }
+  .section-title {
+    @apply text-base font-medium text-neutral-900;
+  }
+  /* Figures that read like a printed pharmacy receipt (the product signature). */
+  .figure {
+    @apply font-mono tabular-nums;
+  }
+  /* Directional icons (arrows, chevrons) mirror in Arabic. */
+  [dir='rtl'] .icon-directional {
+    transform: scaleX(-1);
+  }
+}
+
 @layer utilities {
-  /* Editorial black hero block (was a colour mesh gradient) */
-  .mesh-gradient {
-    background: #000000;
-  }
-
-  /* Flat "card" — no glass blur, just white on a hairline border */
-  .glass {
-    background: #ffffff;
-    border: 1px solid theme('colors.neutral.200');
-  }
-
-  /* Shadows removed for the flat Zara look — kept as no-ops so existing
-     class usages stay valid without re-touching every component. */
+  /* Legacy class names kept as neutral no-ops so older markup stays valid. */
+  .mesh-gradient { background: theme('colors.neutral.900'); }
+  .glass { @apply card; }
   .card-shadow,
-  .card-shadow-lg {
-    box-shadow: none;
-  }
-
-  /* Hover shine sweep neutralised (no coloured ray) */
+  .card-shadow-lg { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04); }
   .btn-shine { position: relative; overflow: hidden; }
+  .patient-bg { @apply bg-neutral-50; }
 
   @keyframes fade-in-up {
     from { opacity: 0; transform: translateY(8px); }
     to   { opacity: 1; transform: translateY(0); }
   }
   .animate-fade-in-up {
-    animation: fade-in-up 0.25s ease-out both;
+    animation: fade-in-up 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
-
-  /* Plain white app background (was a tinted gradient) */
-  .patient-bg {
-    background: #ffffff;
+  @media (prefers-reduced-motion: reduce) {
+    .animate-fade-in-up { animation: none; }
   }
 }

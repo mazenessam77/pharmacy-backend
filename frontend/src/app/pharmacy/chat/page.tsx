@@ -22,15 +22,15 @@ export default function PharmacyChatListPage() {
 
   return (
     <div className="max-w-3xl">
-      <p className="text-[11px] uppercase tracking-widest text-neutral-400 mb-1">Messages</p>
-      <h1 className="text-[28px] font-light uppercase tracking-wide mb-8">Conversations</h1>
+      <p className="text-xs text-neutral-500 mb-1">Messages</p>
+      <h1 className="page-title mb-8">Conversations</h1>
 
       {isLoading ? (
         <ListSkeleton count={4} />
       ) : chatOrders.length === 0 ? (
-        <div className="border border-neutral-200 p-16 text-center">
+        <div className="border border-neutral-200 p-16 text-center rounded-xl bg-white">
           <MessageCircle className="w-8 h-8 text-neutral-300 mx-auto mb-3" />
-          <p className="text-[12px] text-neutral-400">No conversations yet</p>
+          <p className="text-xs text-neutral-500">No conversations yet</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -40,22 +40,22 @@ export default function PharmacyChatListPage() {
               <Link
                 key={order._id}
                 href={`/pharmacy/chat/${order._id}`}
-                className="block border border-neutral-200 p-5 hover:border-black transition-colors duration-300"
+                className="block border border-neutral-200 p-5 hover:border-neutral-900 transition-colors duration-300 rounded-xl bg-white"
               >
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-[14px] font-medium">
+                    <p className="text-sm font-medium">
                       {typeof patient === 'object' ? patient.name : 'Patient'}
                     </p>
-                    <p className="text-[11px] text-neutral-400 mt-1">
+                    <p className="text-xs text-neutral-500 mt-1">
                       {order.medicines.map((m) => m.name).join(', ')}
                     </p>
                   </div>
-                  <div className="text-right">
+                  <div className="text-end">
                     <Badge variant={statusVariant(order.status)}>
                       {statusLabel(order.status)}
                     </Badge>
-                    <p className="text-[10px] text-neutral-400 mt-1">{formatDate(order.createdAt)}</p>
+                    <p className="text-xs text-neutral-500 mt-1">{formatDate(order.createdAt)}</p>
                   </div>
                 </div>
               </Link>

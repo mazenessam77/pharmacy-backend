@@ -36,6 +36,7 @@ import { SavedMedication, SavedBasket, ReminderFrequency } from '@/types';
 
 import ActivityTimeline from '@/components/timeline/ActivityTimeline';
 import { History } from 'lucide-react';
+import PageHeader from '@/components/shared/PageHeader';
 
 type Tab = 'medications' | 'baskets' | 'timeline';
 
@@ -44,20 +45,10 @@ export default function SavedPage() {
 
   return (
     <div className="max-w-4xl">
-      {/* Hero */}
-      <div className="rounded-[24px] p-7 mb-6 text-white relative overflow-hidden bg-gradient-to-br from-rose-500 via-pink-600 to-fuchsia-600 shadow-[0_30px_70px_-25px_rgba(219,39,119,0.55)]">
-        <div className="absolute inset-0 opacity-25 pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle at 85% 15%, rgba(255,255,255,0.5) 0%, transparent 45%)' }} />
-        <div className="relative">
-          <div className="inline-flex items-center gap-1.5 bg-white/15 rounded-full px-3 py-1 text-[10px] font-semibold uppercase tracking-widest mb-3">
-            <Heart className="w-3 h-3 fill-current" />
-            Quick Reorder
-          </div>
-          <h1 className="text-[26px] font-black leading-tight">Saved</h1>
-          <p className="text-white/80 mt-1.5 text-[13px] font-medium max-w-md">
-            Your favourite medicines and reusable baskets — reorder in one click.
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        title="Saved"
+        description="Medicines you take often and baskets you reuse, ready to reorder"
+      />
 
       {/* Tabs */}
       <div className="flex items-center gap-1 mb-6 bg-neutral-100 p-1 rounded-full w-fit">
@@ -98,9 +89,9 @@ function TabButton({
     <button
       type="button"
       onClick={onClick}
-      className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-[13px] font-bold transition-all duration-200 ${
+      className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-medium transition-colors duration-200 ${
         active
-          ? 'bg-white text-rose-600 shadow-sm'
+          ? 'bg-white text-red-600 shadow-sm'
           : 'text-neutral-500 hover:text-neutral-700'
       }`}
     >
@@ -132,16 +123,16 @@ function MedicationsTab() {
 
   if (items.length === 0) {
     return (
-      <div className="glass rounded-[12px] card-shadow py-16 text-center">
-        <div className="w-16 h-16 rounded-[12px] flex items-center justify-center mx-auto mb-4 bg-neutral-100">
+      <div className="glass rounded-xl card-shadow py-16 text-center">
+        <div className="w-16 h-16 rounded-xl flex items-center justify-center mx-auto mb-4 bg-neutral-100">
           <Heart className="w-7 h-7 text-white" />
         </div>
-        <p className="text-[13px] font-medium text-neutral-500 mb-4">
+        <p className="text-sm font-medium text-neutral-500 mb-4">
           You haven&apos;t saved any medications yet.
         </p>
         <Link
           href="/patient/medicines"
-          className="inline-flex items-center gap-2 bg-gradient-to-r from-rose-500 to-pink-600 text-white text-[12px] font-bold px-5 py-2.5 rounded-full hover:shadow-lg hover:shadow-pink-500/30 active:scale-95 transition-all duration-200"
+          className="inline-flex items-center gap-2 bg-brand-600 text-white text-xs font-medium px-5 py-2.5 rounded-full hover:shadow-pink-500/30 active:scale-[0.98] transition-colors duration-200"
         >
           <Pill className="w-3.5 h-3.5" />
           Browse Medicines
@@ -210,16 +201,16 @@ function SavedCard({ item }: { item: SavedMedication }) {
   };
 
   return (
-    <div className="bg-white rounded-[20px] border border-neutral-100 shadow-md p-5">
+    <div className="bg-white rounded-2xl border border-neutral-100 shadow-sm p-5">
       <div className="flex items-start gap-4">
         <MedicineIcon name={med.name} size="lg" />
 
         <div className="flex-1 min-w-0">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-[15px] font-bold text-neutral-800 truncate">{med.name}</p>
+              <p className="text-base font-medium text-neutral-800 truncate">{med.name}</p>
               {med.genericName && (
-                <p className="text-[12px] text-neutral-500 truncate mt-0.5">{med.genericName}</p>
+                <p className="text-xs text-neutral-500 truncate mt-0.5">{med.genericName}</p>
               )}
             </div>
             {/* Filled heart doubles as "remove from saved" */}
@@ -228,13 +219,13 @@ function SavedCard({ item }: { item: SavedMedication }) {
 
           <div className="flex flex-wrap items-center gap-2 mt-2">
             {med.category && (
-              <span className="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-blue-50 text-blue-600">
+              <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-brand-50 text-brand-600">
                 {med.category}
               </span>
             )}
             {med.requiresPrescription ? (
               <Badge variant="warning">
-                <ShieldCheck className="w-3 h-3 mr-1 inline" />
+                <ShieldCheck className="w-3 h-3 me-1 inline" />
                 Rx required
               </Badge>
             ) : (
@@ -258,7 +249,7 @@ function SavedCard({ item }: { item: SavedMedication }) {
             type="button"
             onClick={saveNote}
             disabled={savingNote}
-            className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-bold text-rose-600 hover:text-rose-700 disabled:opacity-50 transition-colors"
+            className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-red-600 hover:text-red-700 disabled:opacity-50 transition-colors"
           >
             {savingNote ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
             Save note
@@ -268,13 +259,13 @@ function SavedCard({ item }: { item: SavedMedication }) {
 
       {/* Reminder + Reorder */}
       <div className="mt-4 pt-4 border-t border-neutral-100 flex flex-wrap items-center justify-between gap-3">
-        <label className="flex items-center gap-2 text-[12px] text-neutral-600">
+        <label className="flex items-center gap-2 text-xs text-neutral-600">
           <Bell className="w-3.5 h-3.5 text-neutral-900" />
           <span className="font-medium">Refill reminder</span>
           <select
             value={item.reminderFrequency}
             onChange={(e) => changeReminder(e.target.value as ReminderFrequency)}
-            className="ml-1 px-3 py-1.5 rounded-[12px] bg-neutral-50 border border-neutral-200 text-[12px] font-medium text-neutral-700 focus:outline-none focus:ring-2 focus:ring-neutral-300"
+            className="ms-1 px-3 py-1.5 rounded-xl bg-neutral-50 border border-neutral-200 text-xs font-medium text-neutral-700 focus:outline-none focus:ring-2 focus:ring-neutral-300"
           >
             {REMINDER_OPTIONS.map((o) => (
               <option key={o.value} value={o.value}>{o.label}</option>
@@ -286,7 +277,7 @@ function SavedCard({ item }: { item: SavedMedication }) {
           type="button"
           onClick={reorder}
           disabled={reordering}
-          className="inline-flex items-center gap-2 bg-gradient-to-r from-rose-500 to-pink-600 text-white text-[12px] font-bold px-5 py-2.5 rounded-full hover:shadow-lg hover:shadow-pink-500/30 active:scale-95 disabled:opacity-60 transition-all duration-200"
+          className="inline-flex items-center gap-2 bg-brand-600 text-white text-xs font-medium px-5 py-2.5 rounded-full hover:shadow-pink-500/30 active:scale-[0.98] disabled:opacity-60 transition-colors duration-200"
         >
           {reordering ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Repeat className="w-3.5 h-3.5" />}
           Reorder
@@ -319,10 +310,10 @@ function BasketsTab() {
   return (
     <>
       <div className="flex items-center justify-between mb-4">
-        <p className="text-[13px] text-neutral-500">
+        <p className="text-sm text-neutral-500">
           Group medicines you order together, then send the whole basket to a request in one click.
         </p>
-        <Button variant="indigo" size="sm" onClick={openCreate} className="shrink-0 rounded-[12px]">
+        <Button variant="indigo" size="sm" onClick={openCreate} className="shrink-0 rounded-xl">
           <Plus className="w-4 h-4" />
           New Basket
         </Button>
@@ -331,14 +322,14 @@ function BasketsTab() {
       {loading && !loaded ? (
         <div className="space-y-4">{[1, 2].map((i) => <CardSkeleton key={i} />)}</div>
       ) : baskets.length === 0 ? (
-        <div className="bg-white rounded-[20px] border border-neutral-100 shadow-md py-16 text-center">
-          <div className="w-16 h-16 rounded-[18px] flex items-center justify-center mx-auto mb-4 bg-gradient-to-br from-rose-400 to-pink-600 shadow-md">
-            <ShoppingBasket className="w-7 h-7 text-white" />
+        <div className="bg-white rounded-2xl border border-neutral-100 shadow-sm py-16 text-center">
+          <div className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4 bg-neutral-100">
+            <ShoppingBasket className="w-7 h-7 text-neutral-600" />
           </div>
-          <p className="text-[13px] font-medium text-neutral-500 mb-4">
+          <p className="text-sm font-medium text-neutral-500 mb-4">
             No baskets yet. Create one to reorder your regular medicines instantly.
           </p>
-          <Button variant="indigo" size="sm" onClick={openCreate} className="rounded-[12px]">
+          <Button variant="indigo" size="sm" onClick={openCreate} className="rounded-xl">
             <Plus className="w-3.5 h-3.5" />
             Create your first basket
           </Button>
@@ -396,15 +387,15 @@ function BasketCard({
   };
 
   return (
-    <div className="bg-white rounded-[20px] border border-neutral-100 shadow-md p-5">
+    <div className="bg-white rounded-2xl border border-neutral-100 shadow-sm p-5">
       <div className="flex items-start justify-between gap-3 mb-3">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-11 h-11 rounded-[14px] bg-gradient-to-br from-rose-400 to-pink-600 shadow-sm flex items-center justify-center shrink-0">
-            <ShoppingBasket className="w-5 h-5 text-white" />
+          <div className="w-11 h-11 rounded-xl bg-neutral-100 flex items-center justify-center shrink-0">
+            <ShoppingBasket className="w-5 h-5 text-neutral-600" />
           </div>
           <div className="min-w-0">
-            <p className="text-[15px] font-bold text-neutral-800 truncate">{basket.name}</p>
-            <p className="text-[12px] text-neutral-500">
+            <p className="text-base font-medium text-neutral-800 truncate">{basket.name}</p>
+            <p className="text-xs text-neutral-500">
               {validItems.length} {validItems.length === 1 ? 'medicine' : 'medicines'}
             </p>
           </div>
@@ -414,7 +405,7 @@ function BasketCard({
             type="button"
             onClick={onEdit}
             title="Edit basket"
-            className="w-8 h-8 rounded-[12px] flex items-center justify-center text-neutral-400 hover:text-neutral-900 hover:bg-neutral-100 transition-colors"
+            className="w-8 h-8 rounded-xl flex items-center justify-center text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100 transition-colors"
           >
             <Pencil className="w-4 h-4" />
           </button>
@@ -423,7 +414,7 @@ function BasketCard({
             onClick={handleDelete}
             disabled={deleting}
             title="Delete basket"
-            className="w-8 h-8 rounded-[12px] flex items-center justify-center text-neutral-400 hover:text-neutral-900 hover:bg-neutral-100 transition-colors disabled:opacity-50"
+            className="w-8 h-8 rounded-xl flex items-center justify-center text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100 transition-colors disabled:opacity-50"
           >
             {deleting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
           </button>
@@ -435,15 +426,15 @@ function BasketCard({
         {validItems.map((it, i) => (
           <span
             key={i}
-            className="inline-flex items-center gap-1.5 text-[12px] font-medium px-3 py-1.5 rounded-[12px] bg-neutral-100 text-neutral-700"
+            className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-xl bg-neutral-100 text-neutral-700"
           >
             <Pill className="w-3 h-3 text-neutral-900" />
             {it.medicine.name}
-            <span className="text-neutral-400">×{it.quantity}</span>
+            <span className="text-neutral-500">×{it.quantity}</span>
           </span>
         ))}
         {validItems.length === 0 && (
-          <span className="text-[12px] text-neutral-400">No medicines in this basket.</span>
+          <span className="text-xs text-neutral-500">No medicines in this basket.</span>
         )}
       </div>
 
@@ -451,7 +442,7 @@ function BasketCard({
         <button
           type="button"
           onClick={orderBasket}
-          className="inline-flex items-center gap-2 bg-gradient-to-r from-rose-500 to-pink-600 text-white text-[12px] font-bold px-5 py-2.5 rounded-full hover:shadow-lg hover:shadow-pink-500/30 active:scale-95 transition-all duration-200"
+          className="inline-flex items-center gap-2 bg-brand-600 text-white text-xs font-medium px-5 py-2.5 rounded-full hover:shadow-pink-500/30 active:scale-[0.98] transition-colors duration-200"
         >
           <ShoppingBasket className="w-3.5 h-3.5" />
           Order Basket
@@ -576,31 +567,31 @@ function BasketModal({
 
         {/* Medicine search */}
         <div className="relative">
-          <label className="block text-[11px] uppercase tracking-widest text-neutral-500 font-medium mb-1.5">
+          <label className="block text-xs text-neutral-500 font-medium mb-1.5">
             Add medicines
           </label>
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400" />
+            <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-500" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search the catalog…"
-              className="w-full pl-10 pr-4 py-3 bg-neutral-50 border border-neutral-200 rounded-[12px] text-[14px] focus:outline-none focus:ring-2 focus:ring-neutral-300 transition-all"
+              className="w-full ps-10 pe-4 py-3 bg-neutral-50 border border-neutral-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-neutral-300 transition-colors"
             />
-            {searching && <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 animate-spin text-neutral-400" />}
+            {searching && <Loader2 className="absolute end-3 top-1/2 -translate-y-1/2 w-4 h-4 animate-spin text-neutral-500" />}
           </div>
           {results.length > 0 && (
-            <div className="absolute z-10 mt-1 w-full bg-white border border-neutral-200 rounded-[12px] max-h-56 overflow-auto">
+            <div className="absolute z-10 mt-1 w-full bg-white border border-neutral-200 rounded-xl max-h-56 overflow-auto">
               {results.map((med) => (
                 <button
                   key={med._id}
                   type="button"
                   onClick={() => addMedicine(med)}
-                  className="w-full text-left px-4 py-2.5 hover:bg-neutral-50 transition-colors border-b border-neutral-100 last:border-0"
+                  className="w-full text-start px-4 py-2.5 hover:bg-neutral-50 transition-colors border-b border-neutral-100 last:border-0"
                 >
-                  <p className="text-[13px] font-medium text-neutral-800">{med.name}</p>
-                  {med.genericName && <p className="text-[11px] text-neutral-400">{med.genericName}</p>}
+                  <p className="text-sm font-medium text-neutral-800">{med.name}</p>
+                  {med.genericName && <p className="text-xs text-neutral-500">{med.genericName}</p>}
                 </button>
               ))}
             </div>
@@ -610,28 +601,28 @@ function BasketModal({
         {/* Selected items */}
         <div className="space-y-2 max-h-52 overflow-auto">
           {items.length === 0 ? (
-            <p className="text-[12px] text-neutral-400 text-center py-4">No medicines added yet.</p>
+            <p className="text-xs text-neutral-500 text-center py-4">No medicines added yet.</p>
           ) : (
             items.map((it) => (
               <div
                 key={it.medicine._id}
-                className="flex items-center gap-3 bg-neutral-50 rounded-[12px] px-3 py-2"
+                className="flex items-center gap-3 bg-neutral-50 rounded-xl px-3 py-2"
               >
                 <Pill className="w-4 h-4 text-neutral-900 shrink-0" />
-                <span className="flex-1 text-[13px] font-medium text-neutral-800 truncate">{it.medicine.name}</span>
+                <span className="flex-1 text-sm font-medium text-neutral-800 truncate">{it.medicine.name}</span>
                 <div className="flex items-center gap-1.5 shrink-0">
                   <button
                     type="button"
                     onClick={() => setQty(it.medicine._id, -1)}
-                    className="w-7 h-7 rounded-[12px] bg-white border border-neutral-200 flex items-center justify-center text-neutral-500 hover:text-neutral-900 transition-colors"
+                    className="w-7 h-7 rounded-xl bg-white border border-neutral-200 flex items-center justify-center text-neutral-500 hover:text-neutral-900 transition-colors"
                   >
                     <Minus className="w-3.5 h-3.5" />
                   </button>
-                  <span className="w-7 text-center text-[13px] font-bold text-neutral-700">{it.quantity}</span>
+                  <span className="w-7 text-center text-sm font-medium text-neutral-700">{it.quantity}</span>
                   <button
                     type="button"
                     onClick={() => setQty(it.medicine._id, 1)}
-                    className="w-7 h-7 rounded-[12px] bg-white border border-neutral-200 flex items-center justify-center text-neutral-500 hover:text-neutral-900 transition-colors"
+                    className="w-7 h-7 rounded-xl bg-white border border-neutral-200 flex items-center justify-center text-neutral-500 hover:text-neutral-900 transition-colors"
                   >
                     <Plus className="w-3.5 h-3.5" />
                   </button>
@@ -639,7 +630,7 @@ function BasketModal({
                 <button
                   type="button"
                   onClick={() => removeItem(it.medicine._id)}
-                  className="w-7 h-7 rounded-[12px] flex items-center justify-center text-neutral-300 hover:text-neutral-900 transition-colors shrink-0"
+                  className="w-7 h-7 rounded-xl flex items-center justify-center text-neutral-300 hover:text-neutral-900 transition-colors shrink-0"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
@@ -649,10 +640,10 @@ function BasketModal({
         </div>
 
         <div className="flex gap-3 pt-2">
-          <Button variant="indigo" onClick={handleSave} isLoading={saving} className="flex-1 rounded-[12px]">
+          <Button variant="indigo" onClick={handleSave} isLoading={saving} className="flex-1 rounded-xl">
             {existing ? 'Save Changes' : 'Create Basket'}
           </Button>
-          <Button variant="outline" onClick={onClose} className="flex-1 rounded-[12px]">
+          <Button variant="outline" onClick={onClose} className="flex-1 rounded-xl">
             Cancel
           </Button>
         </div>

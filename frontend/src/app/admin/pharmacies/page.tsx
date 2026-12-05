@@ -87,24 +87,24 @@ export default function AdminPharmaciesPage() {
   return (
     <div className="max-w-4xl">
       {/* Pending Verification */}
-      <p className="text-[11px] uppercase tracking-widest text-neutral-400 mb-1">Verification</p>
-      <h1 className="text-[28px] font-light uppercase tracking-wide mb-8">Pending Pharmacies</h1>
+      <p className="text-xs text-neutral-500 mb-1">Verification</p>
+      <h1 className="page-title mb-8">Pending Pharmacies</h1>
 
       {loading ? (
         <ListSkeleton count={3} />
       ) : pending.length === 0 ? (
-        <div className="border border-neutral-200 p-10 text-center mb-12">
+        <div className="border border-neutral-200 p-10 text-center mb-12 rounded-xl bg-white">
           <Building2 className="w-8 h-8 text-neutral-300 mx-auto mb-3" />
-          <p className="text-[12px] text-neutral-400">No pharmacies pending verification</p>
+          <p className="text-xs text-neutral-500">No pharmacies pending verification</p>
         </div>
       ) : (
         <div className="space-y-4 mb-12">
           {pending.map((pharmacy) => (
-            <div key={pharmacy._id} className="border border-neutral-200 p-6">
+            <div key={pharmacy._id} className="border border-neutral-200 p-6 rounded-xl bg-white">
               <div className="flex items-start justify-between mb-4">
                 <div>
-                  <p className="text-[16px] font-medium">{pharmacy.pharmacyName}</p>
-                  <p className="text-[12px] text-neutral-500">
+                  <p className="text-base font-medium">{pharmacy.pharmacyName}</p>
+                  <p className="text-xs text-neutral-500">
                     {typeof pharmacy.userId === 'object' ? pharmacy.userId.email : ''}
                   </p>
                 </div>
@@ -112,16 +112,16 @@ export default function AdminPharmaciesPage() {
               </div>
               <div className="grid grid-cols-3 gap-4 mb-4">
                 <div>
-                  <p className="text-[10px] uppercase tracking-widest text-neutral-400 mb-0.5">License</p>
-                  <p className="text-[13px]">{pharmacy.license}</p>
+                  <p className="text-xs text-neutral-500 mb-0.5">License</p>
+                  <p className="text-sm">{pharmacy.license}</p>
                 </div>
                 <div>
-                  <p className="text-[10px] uppercase tracking-widest text-neutral-400 mb-0.5">Governorate</p>
-                  <p className="text-[13px]">{pharmacy.governorate}</p>
+                  <p className="text-xs text-neutral-500 mb-0.5">Governorate</p>
+                  <p className="text-sm">{pharmacy.governorate}</p>
                 </div>
                 <div>
-                  <p className="text-[10px] uppercase tracking-widest text-neutral-400 mb-0.5">Hours</p>
-                  <p className="text-[13px]">{pharmacy.workingHours?.open} – {pharmacy.workingHours?.close}</p>
+                  <p className="text-xs text-neutral-500 mb-0.5">Hours</p>
+                  <p className="text-sm">{pharmacy.workingHours?.open} – {pharmacy.workingHours?.close}</p>
                 </div>
               </div>
               <div className="flex gap-3">
@@ -144,31 +144,31 @@ export default function AdminPharmaciesPage() {
       )}
 
       {/* All Pharmacies */}
-      <p className="text-[11px] uppercase tracking-widest text-neutral-400 mb-1">Management</p>
-      <h2 className="text-[22px] font-light uppercase tracking-wide mb-6">All Pharmacies</h2>
+      <p className="text-xs text-neutral-500 mb-1">Management</p>
+      <h2 className="text-2xl font-normal mb-6">All Pharmacies</h2>
 
       {loadingAll ? (
         <ListSkeleton count={4} />
       ) : all.length === 0 ? (
-        <div className="border border-neutral-200 p-10 text-center">
-          <p className="text-[12px] text-neutral-400">No pharmacies found</p>
+        <div className="border border-neutral-200 p-10 text-center rounded-xl bg-white">
+          <p className="text-xs text-neutral-500">No pharmacies found</p>
         </div>
       ) : (
-        <div className="border border-neutral-200">
+        <div className="border border-neutral-200 rounded-xl bg-white">
           <div className="grid grid-cols-12 gap-4 px-5 py-3 border-b border-neutral-200 bg-neutral-50">
-            <div className="col-span-3 text-[10px] uppercase tracking-widest text-neutral-400">Name</div>
-            <div className="col-span-3 text-[10px] uppercase tracking-widest text-neutral-400">Owner</div>
-            <div className="col-span-2 text-[10px] uppercase tracking-widest text-neutral-400">Governorate</div>
-            <div className="col-span-2 text-[10px] uppercase tracking-widest text-neutral-400">Status</div>
-            <div className="col-span-2 text-[10px] uppercase tracking-widest text-neutral-400 text-right">Delete</div>
+            <div className="col-span-3 text-xs text-neutral-500">Name</div>
+            <div className="col-span-3 text-xs text-neutral-500">Owner</div>
+            <div className="col-span-2 text-xs text-neutral-500">Governorate</div>
+            <div className="col-span-2 text-xs text-neutral-500">Status</div>
+            <div className="col-span-2 text-xs text-neutral-500 text-end">Delete</div>
           </div>
           {all.map((pharmacy) => (
             <div key={pharmacy._id} className="grid grid-cols-12 gap-4 px-5 py-4 border-b border-neutral-100 items-center">
-              <div className="col-span-3 text-[13px]">{pharmacy.pharmacyName}</div>
-              <div className="col-span-3 text-[12px] text-neutral-500">
+              <div className="col-span-3 text-sm">{pharmacy.pharmacyName}</div>
+              <div className="col-span-3 text-xs text-neutral-500">
                 {typeof pharmacy.userId === 'object' ? pharmacy.userId.email : ''}
               </div>
-              <div className="col-span-2 text-[12px]">{pharmacy.governorate}</div>
+              <div className="col-span-2 text-xs">{pharmacy.governorate}</div>
               <div className="col-span-2">
                 {pharmacy.isVerified ? (
                   <Badge variant="success">Verified</Badge>
@@ -176,10 +176,10 @@ export default function AdminPharmaciesPage() {
                   <Badge variant="warning">Pending</Badge>
                 )}
               </div>
-              <div className="col-span-2 text-right">
+              <div className="col-span-2 text-end">
                 <button
                   onClick={() => handleDelete(pharmacy._id, pharmacy.pharmacyName)}
-                  className="text-neutral-400 hover:text-neutral-900 transition-colors"
+                  className="text-neutral-500 hover:text-neutral-900 transition-colors"
                   title="Delete pharmacy"
                 >
                   <Trash2 className="w-4 h-4" />

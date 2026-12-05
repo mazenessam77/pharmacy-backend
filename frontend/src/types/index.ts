@@ -310,3 +310,19 @@ export interface PaginatedResponse<T> {
     pages: number;
   };
 }
+
+// ── Proof of delivery & disputes ────────────────────────────────────────────
+export type DisputeReason = 'not_received' | 'incomplete' | 'wrong_items' | 'other';
+export type DisputeStatus = 'open' | 'resolved' | 'rejected';
+
+export interface DeliveryDispute {
+  _id: string;
+  orderId: string;
+  reason: DisputeReason;
+  description?: string;
+  status: DisputeStatus;
+  resolutionNote?: string;
+  resolvedAt?: string;
+  createdAt: string;
+  history: { status: DisputeStatus; at: string; actorRole: 'patient' | 'admin'; note?: string }[];
+}

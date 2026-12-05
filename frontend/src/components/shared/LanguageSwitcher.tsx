@@ -52,7 +52,7 @@ export default function LanguageSwitcher({ variant = 'full', className = '' }: P
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={`Language: ${current.englishLabel}. Change language`}
-        className="inline-flex items-center gap-2 px-2.5 py-1.5 text-[13px] font-medium text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 transition-colors"
+        className="inline-flex items-center gap-2 px-2.5 py-1.5 text-sm font-medium text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 transition-colors"
       >
         <Globe className="w-4 h-4 shrink-0" aria-hidden="true" />
         {variant === 'full' && (
@@ -67,7 +67,7 @@ export default function LanguageSwitcher({ variant = 'full', className = '' }: P
         <ul
           role="menu"
           aria-label="Select language"
-          className="absolute end-0 mt-1 min-w-[160px] bg-white border border-neutral-200 shadow-sm z-50 py-1"
+          className="absolute end-0 mt-1 min-w-[160px] bg-white border border-neutral-200 shadow-sm z-50 py-1 rounded-xl"
         >
           {LOCALES.map((code) => {
             const meta = LOCALE_META[code];
@@ -81,9 +81,9 @@ export default function LanguageSwitcher({ variant = 'full', className = '' }: P
                   onClick={() => choose(code)}
                   dir={meta.dir}
                   lang={code}
-                  className={`flex w-full items-center justify-between gap-3 px-3 py-2 text-[13px] transition-colors ${
+                  className={`flex w-full items-center justify-between gap-3 px-3 py-2 text-sm transition-colors ${
                     active
-                      ? 'text-neutral-900 font-semibold bg-neutral-50'
+                      ? 'text-neutral-900 font-medium bg-neutral-50'
                       : 'text-neutral-600 hover:text-neutral-900 hover:bg-neutral-50'
                   }`}
                 >

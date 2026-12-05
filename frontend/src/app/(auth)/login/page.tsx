@@ -50,8 +50,8 @@ export default function LoginPage() {
 
   return (
     <div>
-      <h2 className="text-[11px] font-bold uppercase tracking-[0.2em] text-blue-600 mb-1">Welcome back</h2>
-      <h3 className="text-[32px] font-black tracking-tight mb-8">Sign In</h3>
+      <h1 className="page-title">Sign in</h1>
+      <p className="mt-2 mb-8 text-sm text-neutral-600">Follow your requests, offers and deliveries</p>
 
       {/* Google button */}
       <div className="mb-6">
@@ -71,15 +71,15 @@ export default function LoginPage() {
       {/* Divider */}
       <div className="flex items-center gap-4 mb-6">
         <div className="flex-1 h-px bg-neutral-200" />
-        <span className="text-[10px] uppercase tracking-widest text-neutral-400">or sign in with email</span>
+        <span className="text-xs text-neutral-500">or sign in with email</span>
         <div className="flex-1 h-px bg-neutral-200" />
       </div>
 
       {/* Inline error banner */}
       {loginError && (
-        <div className="flex items-start gap-3 rounded-[12px] border border-rose-200 bg-rose-50 px-4 py-2.5 mb-6">
-          <AlertCircle className="w-3.5 h-3.5 text-rose-500 shrink-0 mt-0.5" />
-          <p className="text-[12px] text-rose-700 font-medium">{loginError}</p>
+        <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 mb-6">
+          <AlertCircle className="w-3.5 h-3.5 text-red-500 shrink-0 mt-0.5" />
+          <p className="text-xs text-red-700 font-medium">{loginError}</p>
         </div>
       )}
 
@@ -103,7 +103,7 @@ export default function LoginPage() {
           <button
             type="button"
             onClick={() => setShowPassword(!showPassword)}
-            className="absolute right-0 top-7 text-neutral-400 hover:text-blue-600 transition-colors duration-200 active:scale-90"
+            className="absolute end-0 top-7 text-neutral-500 hover:text-brand-600 transition-colors duration-200 active:scale-90"
           >
             {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
           </button>
@@ -111,14 +111,14 @@ export default function LoginPage() {
 
         <div className="flex items-center justify-between pt-1">
           <label className="flex items-center gap-2 cursor-pointer group">
-            <input type="checkbox" className="w-3.5 h-3.5 border-neutral-300 accent-blue-600" />
-            <span className="text-[11px] uppercase tracking-widest text-neutral-500 group-hover:text-blue-600 transition-colors duration-200">
+            <input type="checkbox" className="w-3.5 h-3.5 border-neutral-300 accent-brand-600" />
+            <span className="text-xs text-neutral-500 group-hover:text-brand-600 transition-colors duration-200">
               Remember me
             </span>
           </label>
           <Link
             href="/forgot-password"
-            className="text-[11px] uppercase tracking-widest text-neutral-500 hover:text-blue-600 transition-colors duration-200 font-semibold"
+            className="text-xs text-neutral-500 hover:text-brand-600 transition-colors duration-200 font-medium"
           >
             Forgot password?
           </Link>
@@ -135,11 +135,11 @@ export default function LoginPage() {
       </form>
 
       <div className="mt-8 text-center">
-        <p className="text-[11px] uppercase tracking-widest text-neutral-400">
+        <p className="text-xs text-neutral-500">
           Don&apos;t have an account?{' '}
           <Link
             href="/register"
-            className="font-bold text-blue-600 hover:text-blue-700 transition-colors duration-200"
+            className="font-medium text-brand-600 hover:text-brand-700 transition-colors duration-200"
           >
             Register
           </Link>
