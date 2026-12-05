@@ -1,131 +1,120 @@
 import { Server, Socket } from 'socket.io';
+import { Types } from 'mongoose';
+import { z } from 'zod';
 import { Message } from '../models/Message';
-import { Order } from '../models/Order';
-import { createNotification } from '../services/notification.service';
+import { getChatAccess, orderRoom } from '../services/chatAccess.service';
+import { createChatMessage } from '../services/chat.service';
+import { sendMessageSchema } from '../validations/message.validation';
+import { isValidObjectId } from '../utils/objectId';
+import { AppError } from '../utils/AppError';
 import { logger } from '../utils/logger';
+
+/**
+ * Chat over Socket.IO. Every event re-authorizes against the order with the
+ * authenticated socket.user; client-supplied receiverId / userId values are
+ * ignored. Failures emit a generic error so nothing about other orders leaks.
+ */
+
+const alternativeSchema = z.object({
+  orderId: z.string(),
+  originalMedicine: z.string().min(1).max(200),
+  suggestedMedicine: z.string().min(1).max(200),
+  suggestedPrice: z.number().min(0),
+});
+
+const respondSchema = z.object({
+  messageId: z.string(),
+  status: z.enum(['accepted', 'rejected']),
+});
+
+const fail = (socket: Socket, error: unknown, fallback: string): void => {
+  // AppErrors carry messages written for the client; anything else stays generic.
+  const message = error instanceof AppError && error.statusCode < 500 ? error.message : fallback;
+  socket.emit('error', { message });
+};
 
 export const registerChatHandlers = (io: Server, socket: Socket): void => {
   // Send message
-  socket.on('chat:send-message', async (data: {
-    orderId: string;
-    receiverId: string;
-    content?: string;
-    messageType?: string;
-    imageUrl?: string;
-    alternativeData?: any;
-  }) => {
+  socket.on('chat:send-message', async (data: unknown) => {
     try {
-      const { orderId, receiverId, content, messageType, imageUrl, alternativeData } = data;
+      const parsed = sendMessageSchema.safeParse(data);
+      if (!parsed.success) return fail(socket, null, 'Invalid message');
 
-      const order = await Order.findById(orderId);
-      if (!order) return;
+      const access = await getChatAccess(socket.user, parsed.data.orderId);
+      if (!access) return fail(socket, null, 'Chat not found');
 
-      const message = await Message.create({
-        orderId,
-        senderId: socket.user!._id,
-        receiverId,
-        senderRole: socket.user!.role,
-        content,
-        messageType: messageType || 'text',
-        imageUrl,
-        alternativeData,
-      });
-
-      // Emit to order room
-      io.to(`order:${orderId}`).emit('chat:new-message', { message });
-
-      // Notify receiver
-      await createNotification({
-        userId: receiverId,
-        type: 'new_message',
-        title: 'New Message',
-        body: messageType === 'alternative'
-          ? `${socket.user!.name} suggested an alternative medicine`
-          : content?.substring(0, 100) || 'New message',
-        data: { orderId, messageId: message._id.toString() },
-      });
+      const { content, messageType, imageUrl, alternativeData } = parsed.data;
+      await createChatMessage(socket.user!, access, { content, messageType, imageUrl, alternativeData });
     } catch (error) {
       logger.error('Socket chat:send-message error:', error);
-      socket.emit('error', { message: 'Failed to send message' });
+      fail(socket, error, 'Failed to send message');
     }
   });
 
-  // Typing indicators
-  socket.on('chat:start-typing', (data: { orderId: string; userId: string }) => {
-    socket.to(`order:${data.orderId}`).emit('chat:typing', {
+  // Typing indicators: only relayed by sockets that were authorized into the
+  // order room (see order:join), and only with the sender's real user id.
+  const relayTyping = (isTyping: boolean) => (data: { orderId?: unknown }) => {
+    if (!isValidObjectId(data?.orderId)) return;
+    const room = orderRoom(data.orderId);
+    if (!socket.rooms.has(room)) return;
+    socket.to(room).emit('chat:typing', {
       orderId: data.orderId,
       userId: socket.user!._id,
-      isTyping: true,
+      isTyping,
     });
-  });
+  };
+  socket.on('chat:start-typing', relayTyping(true));
+  socket.on('chat:stop-typing', relayTyping(false));
 
-  socket.on('chat:stop-typing', (data: { orderId: string; userId: string }) => {
-    socket.to(`order:${data.orderId}`).emit('chat:typing', {
-      orderId: data.orderId,
-      userId: socket.user!._id,
-      isTyping: false,
-    });
-  });
-
-  // Send alternative suggestion (pharmacy only)
-  socket.on('chat:send-alternative', async (data: {
-    orderId: string;
-    receiverId: string;
-    originalMedicine: string;
-    suggestedMedicine: string;
-    suggestedPrice: number;
-  }) => {
+  // Send alternative suggestion (accepted pharmacy only)
+  socket.on('chat:send-alternative', async (data: unknown) => {
     try {
-      if (socket.user!.role !== 'pharmacy') return;
+      const parsed = alternativeSchema.safeParse(data);
+      if (!parsed.success) return fail(socket, null, 'Invalid suggestion');
 
-      const message = await Message.create({
-        orderId: data.orderId,
-        senderId: socket.user!._id,
-        receiverId: data.receiverId,
-        senderRole: 'pharmacy',
+      const access = await getChatAccess(socket.user, parsed.data.orderId);
+      if (!access) return fail(socket, null, 'Chat not found');
+
+      const { originalMedicine, suggestedMedicine, suggestedPrice } = parsed.data;
+      await createChatMessage(socket.user!, access, {
         messageType: 'alternative',
-        alternativeData: {
-          originalMedicine: data.originalMedicine,
-          suggestedMedicine: data.suggestedMedicine,
-          suggestedPrice: data.suggestedPrice,
-          status: 'pending',
-        },
-      });
-
-      io.to(`order:${data.orderId}`).emit('chat:new-message', { message });
-
-      await createNotification({
-        userId: data.receiverId,
-        type: 'new_message',
-        title: 'Alternative Suggestion',
-        body: `${socket.user!.name} suggested ${data.suggestedMedicine} as alternative for ${data.originalMedicine}`,
-        data: { orderId: data.orderId, messageId: message._id.toString() },
+        alternativeData: { originalMedicine, suggestedMedicine, suggestedPrice },
       });
     } catch (error) {
       logger.error('Socket chat:send-alternative error:', error);
+      fail(socket, error, 'Failed to send suggestion');
     }
   });
 
-  // Respond to alternative (patient only)
-  socket.on('chat:respond-alternative', async (data: {
-    messageId: string;
-    status: 'accepted' | 'rejected';
-  }) => {
+  // Respond to alternative (the order's patient only, once)
+  socket.on('chat:respond-alternative', async (data: unknown) => {
     try {
-      if (socket.user!.role !== 'patient') return;
+      const parsed = respondSchema.safeParse(data);
+      if (!parsed.success || !isValidObjectId(parsed.data.messageId)) return fail(socket, null, 'Suggestion not found');
 
-      const message = await Message.findById(data.messageId);
-      if (!message || !message.alternativeData) return;
+      const message = await Message.findById(new Types.ObjectId(parsed.data.messageId));
+      if (!message || message.messageType !== 'alternative' || !message.alternativeData) {
+        return fail(socket, null, 'Suggestion not found');
+      }
 
-      message.alternativeData.status = data.status;
+      const access = await getChatAccess(socket.user, message.orderId.toString());
+      if (!access || access.role !== 'patient' || !message.receiverId.equals(socket.user!._id)) {
+        return fail(socket, null, 'Suggestion not found');
+      }
+      if (message.alternativeData.status !== 'pending') {
+        return fail(socket, null, 'This suggestion was already answered');
+      }
+
+      message.alternativeData.status = parsed.data.status;
       await message.save();
 
-      io.to(`order:${message.orderId}`).emit('chat:alternative-response', {
-        messageId: data.messageId,
-        status: data.status,
+      io.to(orderRoom(access.orderId)).emit('chat:alternative-response', {
+        messageId: message._id.toString(),
+        status: parsed.data.status,
       });
     } catch (error) {
       logger.error('Socket chat:respond-alternative error:', error);
+      fail(socket, error, 'Failed to answer suggestion');
     }
   });
 };

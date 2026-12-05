@@ -6,13 +6,13 @@ interface SkeletonProps {
 
 export default function Skeleton({ className = '' }: SkeletonProps) {
   return (
-    <div className={`animate-pulse bg-neutral-100  rounded-none ${className}`} />
+    <div className={`animate-pulse bg-neutral-100 rounded-md ${className}`} />
   );
 }
 
 export function CardSkeleton() {
   return (
-    <div className="border border-neutral-200 rounded-none p-6 space-y-4 bg-white">
+    <div className="card p-6 space-y-4">
       <Skeleton className="h-3 w-24" />
       <Skeleton className="h-5 w-48" />
       <Skeleton className="h-3 w-full" />
@@ -25,8 +25,8 @@ export function ListSkeleton({ count = 5 }: { count?: number }) {
   return (
     <div className="space-y-4">
       {Array.from({ length: count }).map((_, i) => (
-        <div key={i} className="border border-neutral-200 rounded-none p-5 flex items-center gap-4 bg-white">
-          <Skeleton className="w-10 h-10 rounded-none" />
+        <div key={i} className="card p-5 flex items-center gap-4">
+          <Skeleton className="w-10 h-10 rounded-lg" />
           <div className="flex-1 space-y-2">
             <Skeleton className="h-3 w-1/3" />
             <Skeleton className="h-3 w-1/2" />

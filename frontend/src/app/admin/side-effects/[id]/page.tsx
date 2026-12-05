@@ -5,7 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import {
   AlertTriangle,
   Pill,
-  Sparkles,
+  Lightbulb,
   ArrowLeft,
   CheckCircle2,
   XCircle,
@@ -128,7 +128,7 @@ export default function AdminReviewPage() {
     <div className="max-w-4xl">
       <button
         onClick={() => router.push('/admin/side-effects')}
-        className="mb-6 inline-flex items-center gap-2 text-[12px] font-semibold text-neutral-500 hover:text-neutral-900 transition-colors"
+        className="mb-6 inline-flex items-center gap-2 text-xs font-medium text-neutral-500 hover:text-neutral-900 transition-colors"
       >
         <ArrowLeft className="w-4 h-4" />
         Back to reports
@@ -137,18 +137,18 @@ export default function AdminReviewPage() {
       <div className="grid md:grid-cols-3 gap-6">
         <div className="md:col-span-2 space-y-6">
           {/* Patient + Medicine */}
-          <div className="bg-white rounded-none border border-neutral-200 p-6">
+          <div className="bg-white border border-neutral-200 p-6 rounded-xl">
             <div className="flex items-start gap-4 mb-5">
-              <div className="w-12 h-12 rounded-none bg-neutral-100 flex items-center justify-center shrink-0">
+              <div className="w-12 h-12 bg-neutral-100 flex items-center justify-center shrink-0">
                 <Pill className="w-6 h-6 text-neutral-900" />
               </div>
               <div className="flex-1">
-                <h1 className="text-[20px] font-extrabold text-neutral-800">
+                <h1 className="page-title">
                   {report.medicineName}
                 </h1>
                 {report.condition && (
-                  <p className="text-[12px] text-neutral-500 mt-1">
-                    Treating: <span className="font-semibold">{report.condition}</span>
+                  <p className="text-xs text-neutral-500 mt-1">
+                    Treating: <span className="font-medium">{report.condition}</span>
                   </p>
                 )}
               </div>
@@ -166,7 +166,7 @@ export default function AdminReviewPage() {
             </div>
 
             <div className="mb-4">
-              <p className="text-[10px] uppercase tracking-widest font-bold text-neutral-500 mb-2 flex items-center gap-1.5">
+              <p className="text-xs font-medium text-neutral-500 mb-2 flex items-center gap-1.5">
                 <AlertTriangle className="w-3 h-3" />
                 Side Effects
               </p>
@@ -174,7 +174,7 @@ export default function AdminReviewPage() {
                 {report.sideEffects.map((s) => (
                   <span
                     key={s}
-                    className="bg-neutral-100 text-neutral-900 text-[11px] font-semibold px-2.5 py-1 rounded-none border border-neutral-200"
+                    className="bg-neutral-100 text-neutral-900 text-xs font-medium px-2.5 py-1 border border-neutral-200 rounded-xl"
                   >
                     {s}
                   </span>
@@ -183,27 +183,27 @@ export default function AdminReviewPage() {
             </div>
 
             {report.notes && (
-              <div className="p-3 rounded-none bg-neutral-50 border border-neutral-200">
-                <p className="text-[10px] uppercase tracking-widest font-bold text-neutral-500 mb-1">
+              <div className="p-3 bg-neutral-50 border border-neutral-200 rounded-xl">
+                <p className="text-xs font-medium text-neutral-500 mb-1">
                   Patient Notes
                 </p>
-                <p className="text-[13px] text-neutral-700">{report.notes}</p>
+                <p className="text-sm text-neutral-700">{report.notes}</p>
               </div>
             )}
           </div>
 
           {/* AI Recommendations */}
-          <div className="bg-white rounded-none border border-neutral-200 p-6">
+          <div className="bg-white border border-neutral-200 p-6 rounded-xl">
             <div className="flex items-center justify-between mb-5">
               <div className="flex items-center gap-2">
-                <div className="w-9 h-9 rounded-none flex items-center justify-center">
-                  <Sparkles className="w-4.5 h-4.5 text-white" />
+                <div className="w-9 h-9 flex items-center justify-center">
+                  <Lightbulb className="w-4.5 h-4.5 text-white" />
                 </div>
                 <div>
-                  <h3 className="text-[15px] font-bold text-neutral-800">
+                  <h3 className="text-base font-medium text-neutral-800">
                     AI Suggested Alternatives
                   </h3>
-                  <p className="text-[10px] text-neutral-400">
+                  <p className="text-xs text-neutral-500">
                     {report.aiRecommendation?.model || 'Claude'} ·{' '}
                     {report.aiRecommendation?.generatedAt
                       ? formatDate(report.aiRecommendation.generatedAt)
@@ -214,7 +214,7 @@ export default function AdminReviewPage() {
               <button
                 onClick={handleRegenerate}
                 disabled={regenerating}
-                className="text-[11px] font-semibold text-neutral-900 hover:text-neutral-900 inline-flex items-center gap-1.5 disabled:opacity-50"
+                className="text-xs font-medium text-neutral-900 hover:text-neutral-900 inline-flex items-center gap-1.5 disabled:opacity-50"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${regenerating ? 'animate-spin' : ''}`} />
                 Regenerate
@@ -223,15 +223,15 @@ export default function AdminReviewPage() {
 
             {!report.aiRecommendation || report.aiRecommendation.alternatives.length === 0 ? (
               <div className="py-8 text-center">
-                <p className="text-[12px] text-neutral-500">
+                <p className="text-xs text-neutral-500">
                   No AI alternatives available.
                 </p>
               </div>
             ) : (
               <>
                 {report.aiRecommendation.summary && (
-                  <div className="mb-4 p-4 rounded-none border border-neutral-200">
-                    <p className="text-[13px] text-neutral-700 leading-relaxed">
+                  <div className="mb-4 p-4 border border-neutral-200 rounded-xl bg-white">
+                    <p className="text-sm text-neutral-700 leading-relaxed">
                       {report.aiRecommendation.summary}
                     </p>
                   </div>
@@ -241,19 +241,19 @@ export default function AdminReviewPage() {
                   {report.aiRecommendation.alternatives.map((alt, i) => (
                     <div
                       key={i}
-                      className="p-4 rounded-none border border-neutral-200 bg-neutral-50/50"
+                      className="p-4 border border-neutral-200 bg-neutral-50/50 rounded-xl"
                     >
                       <div className="flex items-start justify-between gap-3 mb-2">
                         <div className="flex items-start gap-3 flex-1">
-                          <div className="w-8 h-8 rounded-none bg-neutral-100 flex items-center justify-center shrink-0">
+                          <div className="w-8 h-8 bg-neutral-100 flex items-center justify-center shrink-0">
                             <CheckCircle2 className="w-4 h-4 text-neutral-900" />
                           </div>
                           <div className="flex-1">
-                            <p className="text-[14px] font-bold text-neutral-800">
+                            <p className="text-sm font-medium text-neutral-800">
                               {alt.name}
                             </p>
                             {alt.genericName && (
-                              <p className="text-[11px] text-neutral-500 mt-0.5">
+                              <p className="text-xs text-neutral-500 mt-0.5">
                                 Generic: {alt.genericName}
                               </p>
                             )}
@@ -263,10 +263,10 @@ export default function AdminReviewPage() {
                           <Badge variant="warning">Rx Required</Badge>
                         )}
                       </div>
-                      <p className="text-[12px] text-neutral-600 leading-relaxed mb-2 ml-11">
+                      <p className="text-xs text-neutral-600 leading-relaxed mb-2 ms-11">
                         {alt.reason}
                       </p>
-                      <div className="ml-11 inline-flex items-center gap-1.5 text-[10px] font-semibold text-neutral-900 bg-neutral-100 px-2 py-1 rounded-none">
+                      <div className="ms-11 inline-flex items-center gap-1.5 text-xs font-medium text-neutral-900 bg-neutral-100 px-2 py-1">
                         <ShieldCheck className="w-3 h-3" />
                         Avoids: {alt.avoidedSideEffect}
                       </div>
@@ -275,8 +275,8 @@ export default function AdminReviewPage() {
                 </div>
 
                 {report.aiRecommendation.disclaimer && (
-                  <div className="mt-5 p-3 rounded-none bg-neutral-100 border border-neutral-200">
-                    <p className="text-[11px] text-neutral-900 flex items-start gap-2">
+                  <div className="mt-5 p-3 bg-neutral-100 border border-neutral-200 rounded-xl">
+                    <p className="text-xs text-neutral-900 flex items-start gap-2">
                       <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
                       <span>{report.aiRecommendation.disclaimer}</span>
                     </p>
@@ -289,33 +289,33 @@ export default function AdminReviewPage() {
 
         {/* Sidebar: Patient + Review actions */}
         <div className="space-y-6">
-          <div className="bg-white rounded-none border border-neutral-200 p-5">
-            <h3 className="text-[10px] uppercase tracking-widest font-bold text-neutral-500 mb-3">
+          <div className="bg-white border border-neutral-200 p-5 rounded-xl">
+            <h3 className="section-title mb-3">
               Patient
             </h3>
             <div className="space-y-2">
-              <p className="text-[14px] font-bold text-neutral-800 inline-flex items-center gap-2">
+              <p className="text-sm font-medium text-neutral-800 inline-flex items-center gap-2">
                 <User className="w-4 h-4 text-neutral-900" />
                 {report.patientId.name}
               </p>
-              <p className="text-[11px] text-neutral-500 inline-flex items-center gap-2 break-all">
+              <p className="text-xs text-neutral-500 inline-flex items-center gap-2 break-all">
                 <Mail className="w-3.5 h-3.5 shrink-0" />
                 {report.patientId.email}
               </p>
               {report.patientId.phone && (
-                <p className="text-[11px] text-neutral-500 inline-flex items-center gap-2">
+                <p className="text-xs text-neutral-500 inline-flex items-center gap-2">
                   <Phone className="w-3.5 h-3.5" />
                   {report.patientId.phone}
                 </p>
               )}
-              <p className="text-[10px] text-neutral-400 mt-3">
+              <p className="text-xs text-neutral-500 mt-3">
                 Submitted {formatDate(report.createdAt)}
               </p>
             </div>
           </div>
 
-          <div className="bg-white rounded-none border border-neutral-200 p-5">
-            <h3 className="text-[10px] uppercase tracking-widest font-bold text-neutral-500 mb-3">
+          <div className="bg-white border border-neutral-200 p-5 rounded-xl">
+            <h3 className="section-title mb-3">
               Pharmacist Notes
             </h3>
             <Textarea
@@ -348,12 +348,12 @@ export default function AdminReviewPage() {
                 </Button>
               </div>
             ) : (
-              <div className="mt-4 p-3 rounded-none bg-neutral-50 border border-neutral-200">
-                <p className="text-[11px] font-semibold text-neutral-700 mb-1">
+              <div className="mt-4 p-3 bg-neutral-50 border border-neutral-200 rounded-xl">
+                <p className="text-xs font-medium text-neutral-700 mb-1">
                   Already reviewed
                 </p>
-                <p className="text-[10px] text-neutral-500">
-                  Status: <span className="font-bold uppercase">{report.status}</span>
+                <p className="text-xs text-neutral-500">
+                  Status: <span className="font-medium">{report.status}</span>
                   {report.reviewedAt && <> · {formatDate(report.reviewedAt)}</>}
                 </p>
               </div>

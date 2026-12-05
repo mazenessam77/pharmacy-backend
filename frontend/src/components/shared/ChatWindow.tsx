@@ -97,29 +97,29 @@ export default function ChatWindow({ orderId, recipientId }: ChatWindowProps) {
   };
 
   return (
-    <div className="border border-neutral-200 flex flex-col h-[500px]">
+    <div className="border border-neutral-200 flex flex-col h-[500px] rounded-xl bg-white">
       {/* Messages */}
       <div className="flex-1 overflow-y-auto p-4 space-y-3">
         {messages.length === 0 && (
           <div className="flex items-center justify-center h-full">
-            <p className="text-[12px] text-neutral-400">No messages yet</p>
+            <p className="text-xs text-neutral-500">No messages yet</p>
           </div>
         )}
         {messages.map((msg) => {
           const isMine = (typeof msg.senderId === 'string' ? msg.senderId : msg.senderId._id) === user?._id;
           return (
             <div key={msg._id} className={`flex ${isMine ? 'justify-end' : 'justify-start'}`}>
-              <div className={`max-w-[70%] px-4 py-2.5 ${isMine ? 'bg-black text-white' : 'bg-neutral-100 text-black'}`}>
+              <div className={`max-w-[70%] px-4 py-2.5 ${isMine ? 'bg-neutral-900 text-white' : 'bg-neutral-100 text-neutral-900'}`}>
                 {msg.messageType === 'alternative' && msg.alternativeData ? (
-                  <div className="text-[12px]">
-                    <p className="text-[10px] uppercase tracking-widest opacity-60 mb-1">Alternative Suggestion</p>
+                  <div className="text-xs">
+                    <p className="text-xs opacity-60 mb-1">Alternative Suggestion</p>
                     <p>{msg.alternativeData.originalMedicine} → {msg.alternativeData.suggestedMedicine}</p>
                     <p className="mt-1">Price: ${msg.alternativeData.suggestedPrice}</p>
                   </div>
                 ) : (
-                  <p className="text-[13px] leading-relaxed">{msg.content}</p>
+                  <p className="text-sm leading-relaxed">{msg.content}</p>
                 )}
-                <p className="text-[10px] mt-1 text-neutral-400">
+                <p className="text-xs mt-1 text-neutral-500">
                   {formatTime(msg.createdAt)}
                 </p>
               </div>
@@ -128,7 +128,7 @@ export default function ChatWindow({ orderId, recipientId }: ChatWindowProps) {
         })}
         {typingUsers.size > 0 && (
           <div className="flex justify-start">
-            <div className="bg-neutral-100 px-4 py-2 text-[12px] text-neutral-400">
+            <div className="bg-neutral-100 px-4 py-2 text-xs text-neutral-500">
               typing...
             </div>
           </div>
@@ -144,12 +144,12 @@ export default function ChatWindow({ orderId, recipientId }: ChatWindowProps) {
           onChange={(e) => { setText(e.target.value); handleTypingInput(); }}
           onKeyDown={handleKeyDown}
           placeholder="Type a message..."
-          className="flex-1 px-3 py-2 text-[13px] bg-transparent border-0 focus:outline-none placeholder-neutral-300"
+          className="flex-1 px-3 py-2 text-sm bg-transparent border-0 focus:outline-none placeholder-neutral-300"
         />
         <button
           onClick={handleSend}
           disabled={!text.trim() || sending}
-          className="px-4 py-2 bg-black text-white disabled:opacity-30 transition-opacity"
+          className="px-4 py-2 bg-neutral-900 text-white disabled:opacity-30 transition-opacity"
         >
           <Send className="w-4 h-4" />
         </button>

@@ -11,6 +11,9 @@ import { getPagination } from '../utils/helpers';
 import { logger } from '../utils/logger';
 import { ERROR_CODES, CANCELLABLE_STATUSES, PHARMACY_UPDATABLE_STATUSES, DEFAULT_PAGE, DEFAULT_LIMIT, MAX_LIMIT } from '../utils/constants';
 import { sendOrderConfirmationEmail } from '../services/email.service';
+import { issueInitialOtp } from '../services/deliveryOtp.service';
+import { toObjectId } from '../utils/objectId';
+import { Types } from 'mongoose';
 
 export const createOrder = asyncHandler(async (req: Request, res: Response) => {
   const { medicines, prescriptionId, governorate, deliveryType, paymentMethod, notes, patientLocation } = req.body;
@@ -241,34 +244,67 @@ export const cancelOrder = asyncHandler(async (req: Request, res: Response) => {
 export const updateOrderStatus = asyncHandler(async (req: Request, res: Response) => {
   const { status } = req.body;
 
+  // Delivery is only confirmed with the patient's one-time code.
+  if (status === 'delivered') {
+    throw new AppError(
+      'Ask the patient for their delivery code and confirm the delivery with it.',
+      400,
+      ERROR_CODES.DELIVERY_OTP_REQUIRED
+    );
+  }
+
   const pharmacy = await Pharmacy.findOne({ userId: req.user!._id });
   if (!pharmacy) {
     throw new AppError('Pharmacy profile not found.', 404, ERROR_CODES.PHARMACY_NOT_FOUND);
   }
 
-  const order = await Order.findOne({
-    _id: req.params.id,
+  const current = await Order.findOne({
+    _id: toObjectId(req.params.id),
     acceptedPharmacy: pharmacy._id,
-  });
+  }).select('status');
 
-  if (!order) {
+  if (!current) {
     throw new AppError('Order not found.', 404, ERROR_CODES.ORDER_NOT_FOUND);
   }
 
-  const allowedNext = PHARMACY_UPDATABLE_STATUSES[order.status];
+  const allowedNext = PHARMACY_UPDATABLE_STATUSES[current.status];
   if (!allowedNext || !allowedNext.includes(status)) {
     throw new AppError(
-      `Cannot change status from "${order.status}" to "${status}".`,
+      `Cannot change status from "${current.status}" to "${status}".`,
       400,
       ERROR_CODES.ORDER_INVALID_STATUS
     );
   }
 
-  order.status = status;
-  if (status === 'delivered') {
-    order.deliveredAt = new Date();
+  // Conditional on the status we validated against: a duplicate or racing
+  // request finds nothing to update instead of applying the change twice.
+  const order = await Order.findOneAndUpdate(
+    { _id: current._id, acceptedPharmacy: pharmacy._id, status: current.status },
+    { $set: { status } },
+    { new: true }
+  );
+  if (!order) {
+    throw new AppError('The order status changed. Refresh and try again.', 409, ERROR_CODES.ORDER_INVALID_STATUS);
   }
-  await order.save();
+
+  // Going out for delivery creates the proof-of-delivery code. The plain code
+  // is pushed to the patient's private socket room only; it is never stored
+  // or put in a notification. The patient can also request it from the order.
+  if (status === 'out_for_delivery') {
+    let issued;
+    try {
+      issued = await issueInitialOtp(order, req.user!._id as Types.ObjectId);
+    } catch (err) {
+      // Never leave an order out for delivery without a code: undo the move.
+      await Order.updateOne({ _id: order._id, status: 'out_for_delivery' }, { $set: { status: current.status } });
+      throw err;
+    }
+    getIO()?.to(`user:${order.patientId}`).emit('order:delivery-code', {
+      orderId: order._id,
+      code: issued.code,
+      expiresAt: issued.expiresAt,
+    });
+  }
 
   // Notify patient
   const io = getIO();
@@ -284,7 +320,10 @@ export const updateOrderStatus = asyncHandler(async (req: Request, res: Response
     userId: order.patientId,
     type: 'order_status',
     title: 'Order Status Updated',
-    body: `Your order status is now: ${status.replace(/_/g, ' ')}`,
+    body:
+      status === 'out_for_delivery'
+        ? 'Your order is on the way. Open the order to see your delivery code, and only share it when you receive your medicines.'
+        : `Your order status is now: ${status.replace(/_/g, ' ')}`,
     data: { orderId: order._id.toString(), status },
   });
 

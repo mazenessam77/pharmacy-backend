@@ -248,7 +248,6 @@ graph TB
     subgraph Backend["&#9881; Backend - Express.js + TypeScript"]
         API["REST API"]
         WS["Socket.IO Server"]
-        OCR["OCR Engine<br/>Tesseract.js"]
         GEO["Geolocation Service<br/>MongoDB $geoNear"]
         NOTIF["Notification Service"]
     end
@@ -257,6 +256,7 @@ graph TB
         DB[("MongoDB 7.0<br/>10 Collections")]
         REDIS[("Redis 7<br/>Caching")]
         CLOUD["Cloudinary<br/>Image Storage"]
+        S3RX["AWS S3<br/>Prescription Images"]
     end
 
     subgraph External["&#128279; External Services"]
@@ -278,7 +278,7 @@ graph TB
     API --> DB
     API --> REDIS
     API --> CLOUD
-    API --> OCR
+    API --> S3RX
     API --> GEO
     WS --> DB
     NOTIF --> FCM
@@ -336,7 +336,7 @@ graph LR
 
     subgraph Services["Business Services"]
         S_GEO["Geolocation<br/>$geoNear"]
-        S_OCR["OCR<br/>Tesseract.js + Sharp"]
+        S_RX["Prescriptions<br/>S3 presigned URLs"]
         S_UPLOAD["Upload<br/>Cloudinary"]
         S_EMAIL["Email<br/>Nodemailer"]
         S_NOTIF["Notifications<br/>FCM + Socket.IO"]
@@ -663,9 +663,9 @@ graph TD
     F --> G{Has Prescription?}
 
     G -->|Yes| H["&#128247; Upload Prescription Image"]
-    H --> I["&#129302; OCR Scans Image<br/>Tesseract.js + Sharp"]
-    I --> J["Extracted Medicines<br/>with Confidence Scores"]
-    J --> K["Verify/Edit Medicines"]
+    H --> I["Stored in S3<br/>status REVIEW_REQUIRED"]
+    I --> J["Attached to Order"]
+    J --> K["Pharmacist Reviews<br/>Image Manually"]
 
     G -->|No| L["&#128221; Type Medicine Names<br/>Autocomplete Search"]
 
@@ -945,13 +945,11 @@ graph TD
             </ul>
         </div>
         <div class="tech-card">
-            <h3>&#129302; AI / Processing</h3>
+            <h3>&#128247; Prescriptions</h3>
             <ul>
-                <li>Tesseract.js 5.0 (OCR Engine)</li>
-                <li>Sharp 0.33 (Image Processing)</li>
-                <li>Levenshtein Distance (Fuzzy Match)</li>
-                <li>Regex Pattern Extraction</li>
-                <li>Confidence Scoring (0-1)</li>
+                <li>AWS S3 (private bucket)</li>
+                <li>Presigned PUT / GET URLs (5 min)</li>
+                <li>Manual pharmacist review</li>
             </ul>
         </div>
         <div class="tech-card">
@@ -1043,10 +1041,11 @@ graph TD
         <tr><td></td><td><span class="badge badge-orange">PUT</span></td><td>/:responseId/accept</td><td>Patient</td><td>Accept offer</td></tr>
 
         <tr><td colspan="5" style="background:#0f3460;color:#00d4ff;font-weight:bold;">Prescriptions (/api/prescriptions)</td></tr>
-        <tr><td></td><td><span class="badge badge-green">POST</span></td><td>/upload</td><td>Patient</td><td>Upload prescription image</td></tr>
-        <tr><td></td><td><span class="badge badge-green">POST</span></td><td>/scan</td><td>Patient</td><td>OCR scan prescription</td></tr>
+        <tr><td></td><td><span class="badge badge-green">POST</span></td><td>/presign</td><td>Patient</td><td>Get presigned S3 upload URL</td></tr>
+        <tr><td></td><td><span class="badge badge-green">POST</span></td><td>/complete</td><td>Patient</td><td>Confirm upload (REVIEW_REQUIRED)</td></tr>
+        <tr><td></td><td><span class="badge badge-green">POST</span></td><td>/upload</td><td>Patient</td><td>Legacy Cloudinary upload (dev fallback)</td></tr>
         <tr><td></td><td><span class="badge badge-blue">GET</span></td><td>/</td><td>Patient</td><td>List prescriptions</td></tr>
-        <tr><td></td><td><span class="badge badge-orange">PUT</span></td><td>/:id/verify</td><td>Patient</td><td>Verify extracted medicines</td></tr>
+        <tr><td></td><td><span class="badge badge-blue">GET</span></td><td>/:id/image</td><td>Patient, Pharmacy</td><td>Presigned image view</td></tr>
 
         <tr><td colspan="5" style="background:#0f3460;color:#00d4ff;font-weight:bold;">Pharmacy (/api/pharmacies)</td></tr>
         <tr><td></td><td><span class="badge badge-blue">GET</span></td><td>/nearby</td><td>&#128274;</td><td>Find pharmacies within radius</td></tr>
@@ -1147,46 +1146,27 @@ graph TD
     </div>
 </div>
 
-<!-- ===== OCR PIPELINE ===== -->
+<!-- ===== PRESCRIPTION FLOW ===== -->
 <div class="section" id="ocr">
-    <h2>14. Prescription OCR Pipeline</h2>
-    <p class="subtitle">AI-powered medicine extraction from prescription images</p>
+    <h2>14. Prescription Workflow</h2>
+    <p class="subtitle">Pre-signed S3 upload &rarr; MongoDB &rarr; REVIEW_REQUIRED &rarr; pharmacist review (no AI analysis)</p>
     <div class="diagram-box">
         <pre class="mermaid">
 graph LR
-    A["&#128247; Patient Uploads<br/>Prescription Image"] --> B["&#128444; Sharp Preprocessing"]
-
-    B --> B1["Auto-rotate"]
-    B --> B2["Grayscale Convert"]
-    B --> B3["Contrast Enhancement"]
-    B --> B4["Sharpen"]
-    B --> B5["Resize to 2000px"]
-
-    B1 & B2 & B3 & B4 & B5 --> C["&#129302; Tesseract.js OCR<br/>English Language"]
-
-    C --> D["Raw Extracted Text"]
-    D --> E["&#128270; Regex Pattern Matching"]
-
-    E --> E1["Rx Patterns<br/>Tab, Cap, Syp, Inj + Dosage"]
-    E --> E2["Numbered Lists<br/>1. Medicine Name"]
-    E --> E3["Filter Non-Medicine<br/>Dr, Patient, Date, etc."]
-
-    E1 & E2 & E3 --> F["Candidate Medicine Names"]
-    F --> G["&#127919; Medicine Matcher"]
-
-    G --> G1["1. Exact Match<br/>Confidence: 1.0"]
-    G --> G2["2. Partial Match<br/>Confidence: 0.8"]
-    G --> G3["3. Text Search<br/>MongoDB $text"]
-    G --> G4["4. Fuzzy Match<br/>Levenshtein Distance"]
-    G --> G5["5. No Match<br/>Confidence: 0.2"]
-
-    G1 & G2 & G3 & G4 & G5 --> H["&#10004; Results:<br/>Medicine Names +<br/>Confidence Scores"]
-    H --> I["Patient Verifies /<br/>Edits Medicines"]
+    A["&#128247; 1. Prescription Upload<br/>Patient uploads image"] -->|pre-signed URL| B["&#9729; 2. Amazon S3<br/>private bucket"]
+    B --> C["&#128451; 3. Backend &amp; MongoDB<br/>record: patientId + s3Key"]
+    subgraph PR["Pending Review"]
+        D["&#9203; 4. REVIEW_REQUIRED<br/>awaits pharmacist"]
+    end
+    C --> D
+    D --> E["&#128104;&#8205;&#9877; 5. Pharmacist Review<br/>views image, reads meds"]
+    E -. approve .-> F["&#10004; APPROVED<br/>(planned)"]
+    E -. reject .-> G["&#10008; REJECTED<br/>(planned)"]
 
     style A fill:#0f3460,stroke:#00d4ff,color:#fff
-    style C fill:#2a0a3d,stroke:#aa44ff,color:#fff
-    style G fill:#3d2a0a,stroke:#ffaa00,color:#fff
-    style H fill:#0a3d2a,stroke:#00ff88,color:#fff
+    style D fill:#3d2a0a,stroke:#ffaa00,color:#fff
+    style F fill:#0a3d2a,stroke:#00ff88,color:#fff
+    style G fill:#3d0a0a,stroke:#ff4444,color:#fff
         </pre>
     </div>
 </div>

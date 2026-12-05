@@ -2,8 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, Cross } from 'lucide-react';
+import BrandMark from '@/components/shared/BrandMark';
+import { Menu, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import LanguageSwitcher from '@/components/shared/LanguageSwitcher';
@@ -36,7 +36,7 @@ export default function LandingNavbar() {
   return (
     <>
       <header
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+        className={`fixed top-0 start-0 end-0 z-50 transition-[background-color,border-color] duration-300 ${
           scrolled
             ? 'bg-white/90 backdrop-blur-md border-b border-neutral-200/70 shadow-[0_1px_2px_rgba(15,23,42,0.04)]'
             : 'bg-transparent'
@@ -49,12 +49,7 @@ export default function LandingNavbar() {
             aria-label={t('aria.home')}
             className="flex items-center gap-2.5 group"
           >
-            <div className="w-9 h-9 bg-blue-600 rounded-[10px] flex items-center justify-center shadow-sm group-hover:bg-blue-700 transition-colors">
-              <Cross className="w-4 h-4 text-white fill-white" />
-            </div>
-            <span className="text-[16px] font-bold tracking-tight text-neutral-900">
-              PharmaLink
-            </span>
+            <BrandMark className="text-lg" />
           </button>
 
           {/* Desktop Nav */}
@@ -63,7 +58,7 @@ export default function LandingNavbar() {
               <button
                 key={link.href}
                 onClick={() => scrollTo(link.href)}
-                className="px-3.5 py-2 rounded-full text-[13.5px] font-medium text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 transition-colors duration-200"
+                className="px-3.5 py-2 rounded-lg text-sm font-medium text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 transition-colors duration-200"
               >
                 {t(link.key)}
               </button>
@@ -75,13 +70,13 @@ export default function LandingNavbar() {
             <LanguageSwitcher variant="full" />
             <Link
               href="/login"
-              className="text-[13.5px] font-medium text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 px-4 py-2 rounded-full transition-colors duration-200"
+              className="text-sm font-medium text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 px-3 h-9 inline-flex items-center rounded-lg transition-colors duration-200"
             >
               {t('actions.signIn')}
             </Link>
             <Link
               href="/register"
-              className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-[13.5px] font-semibold rounded-full shadow-sm hover:shadow-[0_8px_20px_-8px_rgba(37,99,235,0.6)] active:scale-[0.98] transition-all duration-200"
+              className="inline-flex items-center h-9 px-4 bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium rounded-lg active:scale-[0.98] transition-[background-color,transform]"
             >
               {t('actions.getStarted')}
             </Link>
@@ -103,21 +98,16 @@ export default function LandingNavbar() {
       </header>
 
       {/* Mobile Menu */}
-      <AnimatePresence>
         {mobileOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-x-0 top-16 z-40 bg-white border-b border-neutral-200/70 shadow-[0_16px_32px_-16px_rgba(15,23,42,0.12)] px-6 py-6"
+          <div
+            className="animate-fade-in-up fixed inset-x-0 top-16 z-40 bg-white border-b border-neutral-200/70 shadow-[0_16px_32px_-16px_rgba(15,23,42,0.12)] px-6 py-6"
           >
             <div className="flex flex-col gap-1 mb-6">
               {navLinks.map((link) => (
                 <button
                   key={link.href}
                   onClick={() => scrollTo(link.href)}
-                  className="text-start px-4 py-3 text-[14px] font-medium text-neutral-700 hover:text-neutral-900 hover:bg-neutral-100 rounded-[10px] transition-colors"
+                  className="text-start px-4 py-3 text-sm font-medium text-neutral-700 hover:text-neutral-900 hover:bg-neutral-100 rounded-lg transition-colors"
                 >
                   {t(link.key)}
                 </button>
@@ -127,21 +117,20 @@ export default function LandingNavbar() {
               <Link
                 href="/login"
                 onClick={() => setMobileOpen(false)}
-                className="w-full py-3 text-center text-[14px] font-semibold text-neutral-700 border border-neutral-200 rounded-full hover:border-neutral-300 hover:text-neutral-900 transition-colors"
+                className="w-full py-3 text-center text-sm font-medium text-neutral-700 border border-neutral-300 rounded-lg hover:border-neutral-400 hover:text-neutral-900 transition-colors"
               >
                 {t('actions.signIn')}
               </Link>
               <Link
                 href="/register"
                 onClick={() => setMobileOpen(false)}
-                className="w-full py-3 text-center text-[14px] font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-full transition-colors"
+                className="w-full py-3 text-center text-sm font-medium text-white bg-brand-600 hover:bg-brand-700 rounded-lg transition-colors"
               >
                 {t('actions.getStartedFree')}
               </Link>
             </div>
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
     </>
   );
 }

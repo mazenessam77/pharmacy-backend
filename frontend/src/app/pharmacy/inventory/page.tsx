@@ -102,8 +102,8 @@ export default function InventoryPage() {
     <div className="max-w-4xl">
       <div className="flex items-start justify-between mb-8">
         <div>
-          <p className="text-[11px] uppercase tracking-widest text-neutral-400 mb-1">Stock</p>
-          <h1 className="text-[28px] font-light uppercase tracking-wide">Inventory</h1>
+          <p className="text-xs text-neutral-500 mb-1">Stock</p>
+          <h1 className="page-title">Inventory</h1>
         </div>
         <div className="flex gap-2">
           <label className="cursor-pointer">
@@ -133,40 +133,40 @@ export default function InventoryPage() {
       {loading ? (
         <ListSkeleton count={5} />
       ) : items.length === 0 ? (
-        <div className="border border-neutral-200 p-16 text-center">
+        <div className="border border-neutral-200 p-16 text-center rounded-xl bg-white">
           <Package className="w-8 h-8 text-neutral-300 mx-auto mb-3" />
-          <p className="text-[12px] text-neutral-400">No inventory items</p>
+          <p className="text-xs text-neutral-500">No inventory items</p>
         </div>
       ) : (
-        <div className="border border-neutral-200">
+        <div className="border border-neutral-200 rounded-xl bg-white">
           {/* Header */}
           <div className="grid grid-cols-12 gap-4 px-5 py-3 border-b border-neutral-200 bg-neutral-50">
-            <div className="col-span-4 text-[10px] uppercase tracking-widest text-neutral-400">Medicine</div>
-            <div className="col-span-2 text-[10px] uppercase tracking-widest text-neutral-400">Price</div>
-            <div className="col-span-2 text-[10px] uppercase tracking-widest text-neutral-400">Quantity</div>
-            <div className="col-span-2 text-[10px] uppercase tracking-widest text-neutral-400">Status</div>
-            <div className="col-span-2 text-[10px] uppercase tracking-widest text-neutral-400 text-right">Actions</div>
+            <div className="col-span-4 text-xs text-neutral-500">Medicine</div>
+            <div className="col-span-2 text-xs text-neutral-500">Price</div>
+            <div className="col-span-2 text-xs text-neutral-500">Quantity</div>
+            <div className="col-span-2 text-xs text-neutral-500">Status</div>
+            <div className="col-span-2 text-xs text-neutral-500 text-end">Actions</div>
           </div>
           {items.map((item) => (
             <div key={item._id} className="grid grid-cols-12 gap-4 px-5 py-4 border-b border-neutral-100 items-center">
               <div className="col-span-4">
-                <p className="text-[13px]">{item.medicineName}</p>
+                <p className="text-sm">{item.medicineName}</p>
                 {item.genericName && (
-                  <p className="text-[11px] text-neutral-400">{item.genericName}</p>
+                  <p className="text-xs text-neutral-500">{item.genericName}</p>
                 )}
               </div>
-              <div className="col-span-2 text-[13px]">${item.price}</div>
-              <div className="col-span-2 text-[13px]">{item.quantity}</div>
+              <div className="col-span-2 text-sm">${item.price}</div>
+              <div className="col-span-2 text-sm">{item.quantity}</div>
               <div className="col-span-2">
-                <span className={`text-[10px] uppercase tracking-widest ${item.isAvailable ? 'text-neutral-900' : 'text-neutral-400'}`}>
+                <span className={`text-xs   ${item.isAvailable ? 'text-neutral-900' : 'text-neutral-500'}`}>
                   {item.isAvailable ? 'Available' : 'Unavailable'}
                 </span>
               </div>
               <div className="col-span-2 flex justify-end gap-2">
-                <button onClick={() => openEdit(item)} className="text-neutral-400 hover:text-black transition-colors">
+                <button onClick={() => openEdit(item)} className="text-neutral-500 hover:text-neutral-900 transition-colors">
                   <Pencil className="w-3.5 h-3.5" />
                 </button>
-                <button onClick={() => handleDelete(item._id)} className="text-neutral-400 hover:text-black transition-colors">
+                <button onClick={() => handleDelete(item._id)} className="text-neutral-500 hover:text-neutral-900 transition-colors">
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
               </div>

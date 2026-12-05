@@ -48,14 +48,14 @@ export default function AdminDashboard() {
 
   return (
     <div className="max-w-4xl">
-      <p className="text-[11px] uppercase tracking-widest text-neutral-400 mb-1">Administration</p>
-      <h1 className="text-[28px] font-light uppercase tracking-wide mb-10">Dashboard</h1>
+      <p className="text-xs text-neutral-500 mb-1">Administration</p>
+      <h1 className="page-title mb-10">Dashboard</h1>
 
-      <div className="grid grid-cols-2 lg:grid-cols-5 gap-px bg-neutral-200 border border-neutral-200">
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-px bg-neutral-200 border border-neutral-200 rounded-xl overflow-hidden">
         {statCards.map((s) => (
           <div key={s.label} className="bg-white p-6 text-center">
-            <p className="text-[32px] font-light">{s.value}</p>
-            <p className="text-[10px] uppercase tracking-widest text-neutral-400 mt-1">{s.label}</p>
+            <p className="text-4xl font-normal">{s.value}</p>
+            <p className="text-xs text-neutral-500 mt-1">{s.label}</p>
           </div>
         ))}
       </div>

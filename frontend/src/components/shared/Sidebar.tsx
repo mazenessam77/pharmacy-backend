@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { LucideIcon, X } from 'lucide-react';
+import BrandMark from './BrandMark';
 
 export interface SidebarLink {
   href: string;
@@ -12,52 +13,36 @@ export interface SidebarLink {
 
 interface SidebarProps {
   links: SidebarLink[];
+  /** Legacy prop: both values now render the same sidebar. */
   variant?: 'dark' | 'indigo';
   isOpen?: boolean;
   onClose?: () => void;
 }
 
-export default function Sidebar({ links, variant = 'dark', isOpen = false, onClose }: SidebarProps) {
+export default function Sidebar({ links, isOpen = false, onClose }: SidebarProps) {
   const pathname = usePathname();
-  const isIndigo = variant === 'indigo';
 
   const navContent = (
-    <nav className="space-y-1">
+    <nav className="flex flex-col gap-0.5">
       {links.map((link) => {
         const isActive = pathname === link.href;
-
-        if (isIndigo) {
-          return (
-            <Link
-              key={link.href}
-              href={link.href}
-              onClick={onClose}
-              className={`flex items-center gap-3 px-3.5 py-2.5 rounded-[12px] text-[12px] font-medium transition-all duration-200 ${
-                isActive
-                  ? 'bg-gradient-to-r from-blue-600 to-sky-500 text-white shadow-md shadow-blue-500/30'
-                  : 'text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900'
-              }`}
-            >
-              <link.icon className="w-4 h-4 shrink-0" />
-              {link.label}
-              {isActive && <span className="ml-auto w-1.5 h-1.5 rounded-full bg-white/80" />}
-            </Link>
-          );
-        }
-
         return (
           <Link
             key={link.href}
             href={link.href}
             onClick={onClose}
-            className={`flex items-center gap-3 px-3 py-2.5 text-[11px] uppercase tracking-widest transition-all duration-200 ${
+            aria-current={isActive ? 'page' : undefined}
+            className={`relative flex items-center gap-2.5 h-9 px-3 rounded-lg text-sm transition-colors ${
               isActive
-                ? 'bg-black  text-white'
-                : 'text-neutral-500  hover:text-black  hover:bg-neutral-50 '
+                ? 'bg-white text-neutral-900 font-medium shadow-[0_1px_2px_rgba(0,0,0,0.06)] ring-1 ring-neutral-200'
+                : 'text-neutral-600 hover:bg-neutral-200/60 hover:text-neutral-900'
             }`}
           >
-            <link.icon className="w-4 h-4 shrink-0" />
-            {link.label}
+            <link.icon
+              className={`w-4 h-4 shrink-0 ${isActive ? 'text-brand-600' : 'text-neutral-500'}`}
+              strokeWidth={1.75}
+            />
+            <span className="truncate">{link.label}</span>
           </Link>
         );
       })}
@@ -66,46 +51,35 @@ export default function Sidebar({ links, variant = 'dark', isOpen = false, onClo
 
   return (
     <>
-      {/* ── Desktop sidebar (md+) ─────────────────────────────────── */}
-      <aside
-        className={`hidden md:block w-60 min-h-[calc(100vh-3.5rem)] py-6 px-3 shrink-0 transition-colors duration-200 ${
-          isIndigo
-            ? 'glass border-r border-white/40 '
-            : 'bg-white  border-r border-neutral-200 '
-        }`}
-      >
-        {navContent}
+      {/* Desktop sidebar */}
+      <aside className="hidden md:block w-60 shrink-0 border-e border-neutral-200 bg-neutral-50">
+        <div className="sticky top-14 p-3 pt-6">{navContent}</div>
       </aside>
 
-      {/* ── Mobile drawer backdrop ────────────────────────────────── */}
+      {/* Mobile drawer backdrop */}
       <div
-        className={`md:hidden fixed inset-0 z-40 bg-black/40 backdrop-blur-sm transition-opacity duration-300 ${
+        className={`md:hidden fixed inset-0 z-40 bg-neutral-900/40 transition-opacity duration-200 ${
           isOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
         }`}
         onClick={onClose}
       />
 
-      {/* ── Mobile drawer ─────────────────────────────────────────── */}
+      {/* Mobile drawer: slides in from the start edge (left in English, right in Arabic) */}
       <aside
-        className={`md:hidden fixed top-0 left-0 h-full w-72 z-50 flex flex-col py-6 px-3  transition-transform duration-300 ease-out ${
-          isOpen ? 'translate-x-0' : '-translate-x-full'
-        } ${
-          isIndigo
-            ? 'bg-white  border-r border-neutral-200 '
-            : 'bg-white  border-r border-neutral-200 '
+        className={`md:hidden fixed top-0 start-0 h-full w-72 z-50 flex flex-col p-3 bg-neutral-50 border-e border-neutral-200 transition-transform duration-300 ${
+          isOpen ? 'translate-x-0' : '-translate-x-full rtl:translate-x-full'
         }`}
       >
-        {/* Drawer header */}
-        <div className="flex items-center justify-between mb-6 px-1.5">
-          <span className="text-[13px] font-bold text-neutral-800 tracking-tight">PharmaLink</span>
+        <div className="flex items-center justify-between h-11 mb-3 px-2">
+          <BrandMark />
           <button
             onClick={onClose}
-            className="p-1.5 rounded-none text-neutral-400 hover:text-black hover:bg-neutral-100 transition-colors"
+            aria-label="Close menu"
+            className="p-2 -me-2 rounded-lg text-neutral-500 hover:text-neutral-900 hover:bg-neutral-200/60 transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
-
         <div className="flex-1 overflow-y-auto">{navContent}</div>
       </aside>
     </>

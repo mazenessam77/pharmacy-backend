@@ -1,18 +1,11 @@
 'use client';
 
-import { motion } from 'framer-motion';
 import { MapPin, Clock, ShieldCheck } from 'lucide-react';
 
 const highlights = [
-  { icon: MapPin,      title: 'Pharmacies Near You', description: 'We connect you with trusted pharmacies in your area so you get what you need, faster.' },
-  { icon: Clock,       title: 'Always Available',    description: 'Request medicines and track your orders any time of day, right from your phone.' },
-  { icon: ShieldCheck, title: 'Safe & Reliable',     description: 'Verified pharmacies, transparent pricing, and secure ordering you can count on.' },
-];
-
-const stats = [
-  { value: '24/7', label: 'Available' },
-  { value: 'Live', label: 'Order Tracking' },
-  { value: 'Verified', label: 'Pharmacies' },
+  { icon: MapPin,      title: 'Pharmacies near you', description: 'Your request goes to pharmacies in your governorate, so the medicine comes from close by.' },
+  { icon: Clock,       title: 'Any time of day',     description: 'Request medicines and track your orders any time of day, right from your phone.' },
+  { icon: ShieldCheck, title: 'Verified pharmacies', description: 'Every pharmacy is checked before it can receive requests, and prices are shown before you confirm.' },
 ];
 
 export default function AboutSection() {
@@ -20,13 +13,11 @@ export default function AboutSection() {
     <section id="about" className="py-20 lg:py-24 bg-white">
       <div className="max-w-7xl mx-auto px-6 lg:px-12">
         <div className="max-w-2xl mb-14">
-          <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-blue-600 mb-3">About Us</p>
-          <h2 className="text-[clamp(28px,3.5vw,40px)] font-bold text-neutral-900 tracking-tight leading-[1.12] mb-4">
-            Built With Purpose,
-            <br />
-            <span className="bg-gradient-to-r from-blue-700 to-sky-500 bg-clip-text text-transparent">Delivered With Care</span>
+          <p className="text-sm text-neutral-500 mb-3">About</p>
+          <h2 className="text-3xl sm:text-4xl font-medium text-neutral-900 tracking-tight leading-[1.12] mb-4">
+            Built for patients and the pharmacies near them
           </h2>
-          <p className="text-[15px] text-neutral-600 leading-relaxed">
+          <p className="text-base text-neutral-600 leading-relaxed">
             PharmaLink bridges the gap between patients and pharmacies, making it
             simple to find the medicines you need and get them delivered to your door.
           </p>
@@ -34,45 +25,30 @@ export default function AboutSection() {
 
         <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-start">
           {/* Mission */}
-          <div className="bg-white rounded-[16px] p-8 border border-neutral-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-            <h3 className="text-[12px] font-semibold uppercase tracking-[0.14em] text-neutral-400 mb-4">Our Mission</h3>
-            <p className="text-[15px] text-neutral-600 leading-relaxed mb-6">
-              To make pharmaceutical services easier to access by connecting you with
-              nearby pharmacies — with transparent pricing, instant communication, and
-              reliable delivery, all in one place.
+          <div className="bg-white rounded-xl p-6 border border-neutral-200">
+            <h3 className="section-title mb-3">Our mission</h3>
+            <p className="text-base text-neutral-600 leading-relaxed ">
+              To make medicines easier to get in Egypt by connecting patients with the
+              pharmacies around them, with the price shown up front and a pharmacist
+              to talk to.
             </p>
-            <div className="grid grid-cols-3 gap-4">
-              {stats.map((stat) => (
-                <div key={stat.label} className="bg-[#f7f9fc] rounded-[12px] p-4 text-center border border-neutral-200/60">
-                  <p className="text-[17px] font-bold text-blue-700">{stat.value}</p>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-400 mt-1">{stat.label}</p>
-                </div>
-              ))}
-            </div>
           </div>
 
           {/* Why PharmaLink */}
           <div>
-            <h3 className="text-[12px] font-semibold uppercase tracking-[0.14em] text-neutral-400 mb-5">Why PharmaLink</h3>
+            <h3 className="section-title mb-4">Why PharmaLink</h3>
             <div className="space-y-4">
-              {highlights.map((item, i) => (
-                <motion.div
+              {highlights.map((item) => (
+                <div
                   key={item.title}
-                  initial={{ opacity: 0, y: 16 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: i * 0.08 }}
-                  whileHover={{ translateY: -3 }}
-                  className="flex items-start gap-4 bg-white border border-neutral-200/80 rounded-[16px] p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:shadow-[0_16px_32px_-16px_rgba(15,23,42,0.14)] hover:border-neutral-300 transition-all duration-300"
+                  className="flex items-start gap-4 bg-white border border-neutral-200 rounded-xl p-5"
                 >
-                  <div className="w-11 h-11 rounded-[12px] flex items-center justify-center flex-shrink-0 bg-blue-50 text-blue-600">
-                    <item.icon className="w-5 h-5" />
-                  </div>
+                  <item.icon className="w-5 h-5 mt-0.5 shrink-0 text-neutral-500" strokeWidth={1.5} />
                   <div>
-                    <p className="text-[15px] font-semibold text-neutral-900">{item.title}</p>
-                    <p className="text-[13px] text-neutral-500 leading-relaxed mt-1">{item.description}</p>
+                    <p className="text-base font-medium text-neutral-900">{item.title}</p>
+                    <p className="text-sm text-neutral-500 leading-relaxed mt-1">{item.description}</p>
                   </div>
-                </motion.div>
+                </div>
               ))}
             </div>
           </div>

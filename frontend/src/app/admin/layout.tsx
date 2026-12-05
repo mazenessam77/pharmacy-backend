@@ -28,11 +28,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   return (
     <ProtectedRoute roles={['admin']}>
-      <div className="min-h-screen bg-white">
+      <div className="min-h-screen bg-neutral-50">
         <Navbar />
         <div className="flex">
           <Sidebar links={links} />
-          <main className="flex-1 p-8">{children}</main>
+          <main className="flex-1 min-w-0 px-4 py-6 sm:px-6 md:px-8 md:py-8 min-h-[calc(100vh-3.5rem)]">{children}</main>
         </div>
       </div>
     </ProtectedRoute>

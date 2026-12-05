@@ -36,71 +36,71 @@ export default function AdminOrderDetailPage() {
 
   return (
     <div className="max-w-3xl">
-      <p className="text-[11px] uppercase tracking-widest text-neutral-400 mb-1">
+      <p className="text-xs text-neutral-500 mb-1">
         Order #{order._id.slice(-8)}
       </p>
       <div className="flex items-start justify-between mb-8">
-        <h1 className="text-[28px] font-light uppercase tracking-wide">Order Details</h1>
+        <h1 className="page-title">Order Details</h1>
         <Badge variant={statusVariant(order.status)}>{statusLabel(order.status)}</Badge>
       </div>
 
       {/* Patient */}
       {patient && typeof patient === 'object' && (
-        <div className="border border-neutral-200 p-6 mb-4">
-          <p className="text-[10px] uppercase tracking-widest text-neutral-400 mb-2">Patient</p>
-          <p className="text-[14px]">{patient.name}</p>
-          <p className="text-[12px] text-neutral-500">{patient.email}</p>
+        <div className="border border-neutral-200 p-6 mb-4 rounded-xl bg-white">
+          <p className="text-xs text-neutral-500 mb-2">Patient</p>
+          <p className="text-sm">{patient.name}</p>
+          <p className="text-xs text-neutral-500">{patient.email}</p>
         </div>
       )}
 
       {/* Pharmacy */}
       {pharmacy && typeof pharmacy === 'object' && (
-        <div className="border border-neutral-200 p-6 mb-4">
-          <p className="text-[10px] uppercase tracking-widest text-neutral-400 mb-2">Assigned Pharmacy</p>
-          <p className="text-[14px]">{pharmacy.pharmacyName}</p>
+        <div className="border border-neutral-200 p-6 mb-4 rounded-xl bg-white">
+          <p className="text-xs text-neutral-500 mb-2">Assigned Pharmacy</p>
+          <p className="text-sm">{pharmacy.pharmacyName}</p>
         </div>
       )}
 
       {/* Order Info */}
-      <div className="border border-neutral-200 p-6">
+      <div className="border border-neutral-200 p-6 rounded-xl bg-white">
         <div className="grid grid-cols-2 gap-6">
           <div>
-            <p className="text-[10px] uppercase tracking-widest text-neutral-400 mb-1">Medicines</p>
+            <p className="text-xs text-neutral-500 mb-1">Medicines</p>
             <ul className="space-y-1">
               {order.medicines.map((m, i) => (
-                <li key={i} className="text-[14px]">
-                  {m.name} <span className="text-neutral-400">x{m.quantity}</span>
+                <li key={i} className="text-sm">
+                  {m.name} <span className="text-neutral-500">x{m.quantity}</span>
                 </li>
               ))}
             </ul>
           </div>
           <div className="space-y-3">
             <div>
-              <p className="text-[10px] uppercase tracking-widest text-neutral-400 mb-1">Delivery</p>
-              <p className="text-[14px] capitalize">{order.deliveryType}</p>
+              <p className="text-xs text-neutral-500 mb-1">Delivery</p>
+              <p className="text-sm capitalize">{order.deliveryType}</p>
             </div>
             <div>
-              <p className="text-[10px] uppercase tracking-widest text-neutral-400 mb-1">Created</p>
-              <p className="text-[14px]">{formatDateTime(order.createdAt)}</p>
+              <p className="text-xs text-neutral-500 mb-1">Created</p>
+              <p className="text-sm">{formatDateTime(order.createdAt)}</p>
             </div>
             {order.deliveredAt && (
               <div>
-                <p className="text-[10px] uppercase tracking-widest text-neutral-400 mb-1">Delivered</p>
-                <p className="text-[14px]">{formatDateTime(order.deliveredAt)}</p>
+                <p className="text-xs text-neutral-500 mb-1">Delivered</p>
+                <p className="text-sm">{formatDateTime(order.deliveredAt)}</p>
               </div>
             )}
           </div>
         </div>
         {order.notes && (
           <div className="mt-4 pt-4 border-t border-neutral-100">
-            <p className="text-[10px] uppercase tracking-widest text-neutral-400 mb-1">Notes</p>
-            <p className="text-[13px] text-neutral-600">{order.notes}</p>
+            <p className="text-xs text-neutral-500 mb-1">Notes</p>
+            <p className="text-sm text-neutral-600">{order.notes}</p>
           </div>
         )}
         {order.cancelReason && (
           <div className="mt-4 pt-4 border-t border-neutral-100">
-            <p className="text-[10px] uppercase tracking-widest text-neutral-400 mb-1">Cancel Reason</p>
-            <p className="text-[13px] text-neutral-600">{order.cancelReason}</p>
+            <p className="text-xs text-neutral-500 mb-1">Cancel Reason</p>
+            <p className="text-sm text-neutral-600">{order.cancelReason}</p>
           </div>
         )}
       </div>

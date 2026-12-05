@@ -70,6 +70,7 @@ export interface IOrder {
   notes?: string;
   cancelReason?: string;
   deliveredAt?: Date;
+  openDisputeId?: Types.ObjectId;
   createdAt: Date;
 }
 
@@ -185,8 +186,9 @@ export interface IPrescription {
   }[];
   isVerified: boolean;
   doctorName?: string;
-  // Async pipeline (presigned S3 upload → SQS → Lambda). Absent on legacy
-  // Cloudinary-uploaded prescriptions.
+  // Presigned S3 upload → REVIEW_REQUIRED → manual pharmacy review. Absent on
+  // legacy Cloudinary-uploaded prescriptions. All values except REVIEW_REQUIRED
+  // are legacy, from the retired SQS/Lambda pipeline, kept for old records.
   s3Key?: string;
   status?: 'UPLOADED' | 'QUEUED' | 'PROCESSING' | 'PROCESSED' | 'FAILED' | 'REVIEW_REQUIRED';
   queuedAt?: Date;

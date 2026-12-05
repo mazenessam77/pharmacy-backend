@@ -36,7 +36,7 @@ export default function PatientLayout({ children }: { children: React.ReactNode 
   return (
     <ProtectedRoute roles={['patient']}>
       <div
-        className="min-h-screen patient-bg transition-colors duration-200"
+        className="min-h-screen bg-neutral-50"
       >
         <Navbar onMenuToggle={() => setSidebarOpen(true)} />
         <div className="flex">
@@ -46,7 +46,7 @@ export default function PatientLayout({ children }: { children: React.ReactNode 
             isOpen={sidebarOpen}
             onClose={() => setSidebarOpen(false)}
           />
-          <main className="flex-1 p-4 sm:p-6 md:p-8 min-h-[calc(100vh-3.5rem)] overflow-x-hidden">
+          <main className="flex-1 min-w-0 px-4 py-6 sm:px-6 md:px-8 md:py-8 min-h-[calc(100vh-3.5rem)]">
             {children}
           </main>
         </div>

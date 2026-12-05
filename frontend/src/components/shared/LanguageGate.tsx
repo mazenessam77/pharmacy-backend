@@ -25,13 +25,13 @@ export default function LanguageGate() {
       aria-label="Choose your language — اختر لغتك"
       className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-6"
     >
-      <div className="w-full max-w-md bg-white border border-neutral-200 p-8 sm:p-10 animate-fade-in-up">
+      <div className="w-full max-w-md bg-white border border-neutral-200 p-8 sm:p-10 animate-fade-in-up rounded-xl">
         <div className="flex flex-col items-center text-center">
-          <div className="w-12 h-12 bg-gradient-to-br from-blue-600 to-sky-500 flex items-center justify-center mb-5">
+          <div className="w-12 h-12 bg-brand-600 flex items-center justify-center mb-5">
             <Cross className="w-6 h-6 text-white fill-white" aria-hidden="true" />
           </div>
-          <h1 className="text-lg font-bold tracking-tight text-neutral-900">PharmaLink</h1>
-          <p className="mt-2 text-[13px] text-neutral-500">
+          <h1 className="page-title">PharmaLink</h1>
+          <p className="mt-2 text-sm text-neutral-500">
             <span lang="en" dir="ltr">
               Choose your language
             </span>
@@ -53,7 +53,7 @@ export default function LanguageGate() {
                   onClick={() => setLocale(code)}
                   lang={code}
                   dir={meta.dir}
-                  className="group flex items-center justify-center gap-3 border border-neutral-200 px-5 py-4 text-[15px] font-semibold text-neutral-800 hover:border-neutral-900 hover:bg-neutral-900 hover:text-white transition-colors"
+                  className="group flex items-center justify-center gap-3 border border-neutral-200 px-5 py-4 text-base font-medium text-neutral-800 hover:border-neutral-900 hover:bg-neutral-900 hover:text-white transition-colors rounded-xl bg-white"
                 >
                   <span aria-hidden="true" className="text-xl">
                     {meta.flag}

@@ -10,7 +10,7 @@ import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
 import Textarea from '@/components/ui/Textarea';
 import toast from 'react-hot-toast';
-import { Plus, Trash2, Upload, CheckCircle2, Pill, MapPin, Truck, FileImage, StickyNote, LocateFixed, Banknote, Smartphone } from 'lucide-react';
+import { Plus, Trash2, Upload, CheckCircle2, Pill, MapPin, Truck, FileImage, StickyNote, LocateFixed, Banknote, Smartphone, Store } from 'lucide-react';
 import { EGYPTIAN_GOVERNORATES } from '@/lib/governorates';
 import MedicineIcon from '@/components/shared/MedicineIcon';
 
@@ -186,15 +186,15 @@ export default function NewOrderPage() {
     <div className="max-w-2xl w-full">
       {/* Header */}
       <div className="mb-8">
-        <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-blue-600 mb-1">Patient</p>
-        <h1 className="text-2xl font-black text-neutral-900">Request Medicines</h1>
-        <p className="text-[13px] text-neutral-500 mt-1">Fill in the details and pharmacies will send you offers.</p>
+        <p className="text-xs font-medium text-brand-600 mb-1">Patient</p>
+        <h1 className="page-title">Request Medicines</h1>
+        <p className="text-sm text-neutral-500 mt-1">Fill in the details and pharmacies will send you offers.</p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
         {/* Order type — exactly one flow is shown at a time */}
-        <div className="bg-white rounded-[18px] border border-neutral-100 shadow-sm p-4 sm:p-6">
-          <p className="text-[13px] font-semibold text-neutral-800 mb-3">How would you like to order?</p>
+        <div className="bg-white rounded-2xl border border-neutral-100 shadow-sm p-4 sm:p-6">
+          <p className="text-sm font-medium text-neutral-800 mb-3">How would you like to order?</p>
           <div role="radiogroup" aria-label="Order type" className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {([
               { key: 'prescription', icon: FileImage, title: 'Order using a Prescription', desc: 'Upload a photo — the pharmacist reads it and builds your offer.' },
@@ -206,22 +206,22 @@ export default function NewOrderPage() {
                 role="radio"
                 aria-checked={orderType === opt.key}
                 onClick={() => setOrderType(opt.key)}
-                className={`relative flex items-start gap-3 p-4 rounded-[14px] border-2 text-left transition-all duration-200 ${
+                className={`relative flex items-start gap-3 p-4 rounded-xl border-2 text-start transition-colors duration-200 ${
                   orderType === opt.key
-                    ? 'border-blue-500 bg-blue-50/50 shadow-sm'
+                    ? 'border-brand-500 bg-brand-50/50 shadow-sm'
                     : 'border-neutral-200 bg-neutral-50 hover:border-neutral-300'
                 }`}
               >
                 <span className={`mt-0.5 w-4 h-4 shrink-0 rounded-full border-2 flex items-center justify-center ${
-                  orderType === opt.key ? 'border-blue-600' : 'border-neutral-300'
+                  orderType === opt.key ? 'border-brand-600' : 'border-neutral-300'
                 }`}>
-                  {orderType === opt.key && <span className="w-2 h-2 rounded-full bg-blue-600" />}
+                  {orderType === opt.key && <span className="w-2 h-2 rounded-full bg-brand-600" />}
                 </span>
                 <span>
-                  <span className={`flex items-center gap-1.5 text-[13px] font-bold ${orderType === opt.key ? 'text-blue-700' : 'text-neutral-700'}`}>
+                  <span className={`flex items-center gap-1.5 text-sm font-medium ${orderType === opt.key ? 'text-brand-700' : 'text-neutral-700'}`}>
                     <opt.icon className="w-3.5 h-3.5" /> {opt.title}
                   </span>
-                  <span className="block text-[11px] text-neutral-400 mt-1 leading-snug">{opt.desc}</span>
+                  <span className="block text-xs text-neutral-500 mt-1 leading-snug">{opt.desc}</span>
                 </span>
               </button>
             ))}
@@ -230,12 +230,12 @@ export default function NewOrderPage() {
 
         {/* Medicines — manual flow only */}
         {orderType === 'manual' && (
-        <div className="bg-white rounded-[18px] border border-neutral-100 shadow-sm p-4 sm:p-6">
+        <div className="bg-white rounded-2xl border border-neutral-100 shadow-sm p-4 sm:p-6">
           <div className="flex items-center gap-2 mb-4">
-            <div className="w-8 h-8 bg-gradient-to-br from-blue-600 to-sky-500 rounded-[10px] shadow-sm flex items-center justify-center">
-              <Pill className="w-4 h-4 text-white" />
+            <div className="w-8 h-8 bg-neutral-100 rounded-lg shadow-sm flex items-center justify-center">
+              <Pill className="w-4 h-4 text-neutral-600" />
             </div>
-            <p className="text-[13px] font-semibold text-neutral-800">Medicines</p>
+            <p className="text-sm font-medium text-neutral-800">Medicines</p>
           </div>
           <div className="space-y-3">
             {medicines.map((med, i) => (
@@ -276,7 +276,7 @@ export default function NewOrderPage() {
           <button
             type="button"
             onClick={addMedicine}
-            className="mt-4 text-[12px] text-blue-600 hover:text-blue-700 transition-colors inline-flex items-center gap-1.5 font-bold"
+            className="mt-4 text-xs text-brand-600 hover:text-brand-700 transition-colors inline-flex items-center gap-1.5 font-medium"
           >
             <Plus className="w-3.5 h-3.5" /> Add Medicine
           </button>
@@ -285,34 +285,34 @@ export default function NewOrderPage() {
 
         {/* Prescription Upload — prescription flow only */}
         {orderType === 'prescription' && (
-        <div className="bg-white rounded-[18px] border border-neutral-100 shadow-sm p-4 sm:p-6">
+        <div className="bg-white rounded-2xl border border-neutral-100 shadow-sm p-4 sm:p-6">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 bg-gradient-to-br from-blue-600 to-sky-500 rounded-[10px] shadow-sm flex items-center justify-center">
-                <FileImage className="w-4 h-4 text-white" />
+              <div className="w-8 h-8 bg-neutral-100 rounded-lg shadow-sm flex items-center justify-center">
+                <FileImage className="w-4 h-4 text-neutral-600" />
               </div>
-              <p className="text-[13px] font-semibold text-neutral-800">Prescription</p>
+              <p className="text-sm font-medium text-neutral-800">Prescription</p>
             </div>
-            <span className="text-[10px] font-semibold uppercase tracking-widest text-neutral-500">Required</span>
+            <span className="text-xs font-medium text-neutral-500">Required</span>
           </div>
-          <p className="text-[11px] text-neutral-400 -mt-2 mb-4">
+          <p className="text-xs text-neutral-500 -mt-2 mb-4">
             No need to type medicine names — the pharmacist reads your prescription and sends an offer.
           </p>
           {reuseRxId && (
             <div className="mb-4">
-              <p className="text-[11px] text-neutral-500 mb-2">This is a reorder — we never assume your old prescription is still valid. Please choose:</p>
+              <p className="text-xs text-neutral-500 mb-2">This is a reorder — we never assume your old prescription is still valid. Please choose:</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <button type="button" onClick={chooseReuse}
-                  className={`p-3 rounded-[12px] border-2 text-left text-[12px] font-semibold transition-colors ${rxChoice === 'reuse' ? 'border-blue-500 bg-blue-50/50 text-blue-700' : 'border-neutral-200 text-neutral-600 hover:border-neutral-300'}`}>
-                  ♻️ Reuse previous prescription
+                  className={`p-3 rounded-xl border-2 text-start text-xs font-medium transition-colors ${rxChoice === 'reuse' ? 'border-brand-500 bg-brand-50/50 text-brand-700' : 'border-neutral-200 text-neutral-600 hover:border-neutral-300'}`}>
+                  Reuse a previous prescription
                 </button>
                 <button type="button" onClick={chooseUpload}
-                  className={`p-3 rounded-[12px] border-2 text-left text-[12px] font-semibold transition-colors ${rxChoice === 'upload' ? 'border-blue-500 bg-blue-50/50 text-blue-700' : 'border-neutral-200 text-neutral-600 hover:border-neutral-300'}`}>
+                  className={`p-3 rounded-xl border-2 text-start text-xs font-medium transition-colors ${rxChoice === 'upload' ? 'border-brand-500 bg-brand-50/50 text-brand-700' : 'border-neutral-200 text-neutral-600 hover:border-neutral-300'}`}>
                   ⬆️ Upload a new prescription
                 </button>
               </div>
               {rxChoice === 'reuse' && (
-                <div className="flex items-center gap-2 text-emerald-700 mt-3 text-[12px] font-medium">
+                <div className="flex items-center gap-2 text-brand-700 mt-3 text-xs font-medium">
                   <CheckCircle2 className="w-4 h-4" /> Reusing your previous prescription
                 </div>
               )}
@@ -322,15 +322,15 @@ export default function NewOrderPage() {
           {prescriptionId ? (
             <div className="flex items-center gap-2 text-neutral-900">
               <CheckCircle2 className="w-4 h-4" />
-              <span className="text-[13px] font-medium">Prescription uploaded — pharmacies will review it with your order</span>
+              <span className="text-sm font-medium">Prescription uploaded — pharmacies will review it with your order</span>
             </div>
           ) : (
-            <div className="border-2 border-dashed border-neutral-200 rounded-none p-5 text-center hover:border-neutral-200 transition-colors">
+            <div className="border-2 border-dashed border-neutral-200 p-5 text-center hover:border-neutral-200 transition-colors">
               <input
                 type="file"
                 accept="image/*"
                 onChange={(e) => setPrescriptionFile(e.target.files?.[0] || null)}
-                className="text-[12px] text-neutral-500 w-full"
+                className="text-xs text-neutral-500 w-full"
               />
               {prescriptionFile && (
                 <Button
@@ -352,23 +352,23 @@ export default function NewOrderPage() {
         )}
 
         {/* Governorate */}
-        <div className="bg-white rounded-[18px] border border-neutral-100 shadow-sm p-4 sm:p-6">
+        <div className="bg-white rounded-2xl border border-neutral-100 shadow-sm p-4 sm:p-6">
           <div className="flex items-center gap-2 mb-4">
-            <div className="w-8 h-8 bg-gradient-to-br from-blue-600 to-sky-500 rounded-[10px] shadow-sm flex items-center justify-center">
-              <MapPin className="w-4 h-4 text-white" />
+            <div className="w-8 h-8 bg-neutral-100 rounded-lg shadow-sm flex items-center justify-center">
+              <MapPin className="w-4 h-4 text-neutral-600" />
             </div>
-            <p className="text-[13px] font-semibold text-neutral-800">Governorate</p>
+            <p className="text-sm font-medium text-neutral-800">Governorate</p>
           </div>
           <select
             value={governorate}
             onChange={(e) => setGovernorate(e.target.value)}
-            className="w-full px-4 py-3 bg-neutral-50 border border-neutral-200 rounded-[12px] text-[14px] focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-300 transition-all"
+            className="w-full px-4 py-3 bg-neutral-50 border border-neutral-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-brand-300 transition-colors"
           >
             {EGYPTIAN_GOVERNORATES.map((g) => (
               <option key={g} value={g}>{g}</option>
             ))}
           </select>
-          <p className="text-[11px] text-neutral-400 mt-2">All pharmacies in this governorate will see your order</p>
+          <p className="text-xs text-neutral-500 mt-2">All pharmacies in this governorate will see your order</p>
 
           {/* Current location */}
           <div className="mt-4 pt-4 border-t border-neutral-100">
@@ -379,7 +379,7 @@ export default function NewOrderPage() {
                 type="button"
                 onClick={handleGetLocation}
                 disabled={locating}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-none border border-neutral-200 bg-neutral-100 text-neutral-900 text-[12px] font-semibold hover:bg-neutral-100 active:scale-[0.98] disabled:opacity-60 transition-all duration-200"
+                className="inline-flex items-center gap-2 px-4 py-2.5 border border-neutral-200 bg-neutral-100 text-neutral-900 text-xs font-medium hover:bg-neutral-100 active:scale-[0.98] disabled:opacity-60 transition-colors duration-200 rounded-xl"
               >
                 <LocateFixed className={`w-3.5 h-3.5 ${locating ? 'animate-spin' : ''}`} />
                 {locating ? 'Detecting location...' : 'Use Current Location'}
@@ -388,43 +388,43 @@ export default function NewOrderPage() {
 
             {/* Loading state */}
             {locating && (
-              <p className="text-[11px] text-neutral-900 mt-2">
+              <p className="text-xs text-neutral-900 mt-2">
                 Requesting location permission from your browser...
               </p>
             )}
 
             {/* Error state */}
             {locationError && (
-              <div className="mt-2 flex items-start gap-2 bg-neutral-100 border border-neutral-200 rounded-none px-3 py-2.5">
+              <div className="mt-2 flex items-start gap-2 bg-neutral-100 border border-neutral-200 px-3 py-2.5 rounded-xl">
                 <MapPin className="w-3.5 h-3.5 text-neutral-500 shrink-0 mt-0.5" />
-                <p className="text-[12px] text-neutral-900">{locationError}</p>
+                <p className="text-xs text-neutral-900">{locationError}</p>
               </div>
             )}
 
             {/* Success — structured location object */}
             {location && (
-              <div className="bg-neutral-100 border border-neutral-200 rounded-none px-4 py-3">
+              <div className="bg-neutral-100 border border-neutral-200 px-4 py-3 rounded-xl">
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-2 text-neutral-900">
                     <LocateFixed className="w-3.5 h-3.5" />
-                    <span className="text-[12px] font-semibold">Location Detected</span>
+                    <span className="text-xs font-medium">Location Detected</span>
                   </div>
                   <button
                     type="button"
                     onClick={() => { setLocation(null); setLocationError(null); }}
-                    className="text-[11px] text-neutral-400 hover:text-neutral-900 transition-colors"
+                    className="text-xs text-neutral-500 hover:text-neutral-900 transition-colors"
                   >
                     Remove
                   </button>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
-                  <div className="bg-white rounded-none px-3 py-2">
-                    <p className="text-[10px] uppercase tracking-widest text-neutral-400 mb-0.5">Latitude</p>
-                    <p className="text-[13px] font-mono font-semibold text-neutral-800">{location.lat.toFixed(6)}</p>
+                  <div className="bg-white px-3 py-2">
+                    <p className="text-xs text-neutral-500 mb-0.5">Latitude</p>
+                    <p className="text-sm font-mono font-medium text-neutral-800">{location.lat.toFixed(6)}</p>
                   </div>
-                  <div className="bg-white rounded-none px-3 py-2">
-                    <p className="text-[10px] uppercase tracking-widest text-neutral-400 mb-0.5">Longitude</p>
-                    <p className="text-[13px] font-mono font-semibold text-neutral-800">{location.lng.toFixed(6)}</p>
+                  <div className="bg-white px-3 py-2">
+                    <p className="text-xs text-neutral-500 mb-0.5">Longitude</p>
+                    <p className="text-sm font-mono font-medium text-neutral-800">{location.lng.toFixed(6)}</p>
                   </div>
                 </div>
               </div>
@@ -434,12 +434,12 @@ export default function NewOrderPage() {
         </div>
 
         {/* Delivery Type */}
-        <div className="bg-white rounded-[18px] border border-neutral-100 shadow-sm p-4 sm:p-6">
+        <div className="bg-white rounded-2xl border border-neutral-100 shadow-sm p-4 sm:p-6">
           <div className="flex items-center gap-2 mb-4">
-            <div className="w-8 h-8 bg-gradient-to-br from-blue-600 to-sky-500 rounded-[10px] shadow-sm flex items-center justify-center">
-              <Truck className="w-4 h-4 text-white" />
+            <div className="w-8 h-8 bg-neutral-100 rounded-lg shadow-sm flex items-center justify-center">
+              <Truck className="w-4 h-4 text-neutral-600" />
             </div>
-            <p className="text-[13px] font-semibold text-neutral-800">Delivery Method</p>
+            <p className="text-sm font-medium text-neutral-800">Delivery Method</p>
           </div>
           <div className="grid grid-cols-2 gap-2 sm:gap-3">
             {(['delivery', 'pickup'] as const).map((type) => (
@@ -447,47 +447,48 @@ export default function NewOrderPage() {
                 key={type}
                 type="button"
                 onClick={() => setDeliveryType(type)}
-                className={`py-3 rounded-[12px] text-[12px] font-semibold uppercase tracking-wide transition-all duration-200 ${
+                className={`inline-flex items-center justify-center gap-2 h-11 rounded-lg text-sm font-medium transition-colors ${
                   deliveryType === type
-                    ? 'bg-gradient-to-r from-blue-600 to-sky-500 text-white shadow-md shadow-blue-500/30'
-                    : 'bg-neutral-50 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 border border-neutral-200'
+                    ? 'bg-brand-50 text-brand-700 ring-1 ring-brand-600'
+                    : 'bg-white text-neutral-700 hover:bg-neutral-50 border border-neutral-300'
                 }`}
               >
-                {type === 'delivery' ? '🚚 Delivery' : '🏪 Pickup'}
+                {type === 'delivery' ? <Truck className="w-4 h-4" /> : <Store className="w-4 h-4" />}
+                {type === 'delivery' ? 'Delivery' : 'Pickup'}
               </button>
             ))}
           </div>
         </div>
 
         {/* Payment Method */}
-        <div id="payment-section" className={`bg-white  rounded-none border p-6 transition-colors duration-200 ${paymentMethod === null ? 'border-neutral-200 ' : 'border-neutral-200 '}`}>
+        <div id="payment-section" className={`bg-white   border p-6 transition-colors duration-200 ${paymentMethod === null ? 'border-neutral-200 ' : 'border-neutral-200 '}`}>
           <div className="flex items-center justify-between mb-1">
             <div className="flex items-center gap-2">
-              <div className={`w-8 h-8 rounded-none flex items-center justify-center transition-colors duration-200 ${paymentMethod ? 'bg-neutral-100' : 'bg-neutral-100'}`}>
-                <Banknote className={`w-4 h-4 transition-colors duration-200 ${paymentMethod ? 'text-neutral-900' : 'text-neutral-400 '}`} />
+              <div className={`w-8 h-8  flex items-center justify-center transition-colors duration-200 ${paymentMethod ? 'bg-neutral-100' : 'bg-neutral-100'}`}>
+                <Banknote className={`w-4 h-4 transition-colors duration-200 ${paymentMethod ? 'text-neutral-900' : 'text-neutral-500 '}`} />
               </div>
-              <p className="text-[13px] font-semibold text-neutral-800">Payment Method</p>
+              <p className="text-sm font-medium text-neutral-800">Payment Method</p>
             </div>
-            <span className="text-[10px] font-semibold uppercase tracking-widest text-neutral-500">Required</span>
+            <span className="text-xs font-medium text-neutral-500">Required</span>
           </div>
-          <p className="text-[11px] text-neutral-400 mb-4 ml-10">Choose how you'll pay the pharmacy</p>
+          <p className="text-xs text-neutral-500 mb-4 ms-10">Choose how you'll pay the pharmacy</p>
 
           <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-3">
             {/* Cash */}
             <button
               type="button"
               onClick={() => setPaymentMethod('cash')}
-              className={`relative group flex flex-col items-start gap-3 p-4 rounded-none border-2 transition-all duration-200 text-left ${
+              className={`relative group flex flex-col items-start gap-3 p-4  border-2 transition-colors duration-200 text-start ${
                 paymentMethod === 'cash'
                   ? 'border-neutral-200 bg-neutral-100  '
                   : 'border-neutral-200 bg-neutral-50 hover:border-neutral-200 hover:bg-neutral-100/40'
               }`}
             >
               {/* Selected check */}
-              <div className={`absolute top-3 right-3 w-5 h-5 rounded-none border-2 flex items-center justify-center transition-all duration-200 ${
+              <div className={`absolute top-3 end-3 w-5 h-5  border-2 flex items-center justify-center transition-colors duration-200 ${
                 paymentMethod === 'cash'
-                  ? 'bg-gradient-to-br from-blue-600 to-sky-500 border-transparent'
-                  : 'border-neutral-300 bg-white group-hover:border-blue-300'
+                  ? 'bg-brand-600 border-transparent'
+                  : 'border-neutral-300 bg-white group-hover:border-brand-300'
               }`}>
                 {paymentMethod === 'cash' && (
                   <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
@@ -496,15 +497,15 @@ export default function NewOrderPage() {
                 )}
               </div>
 
-              <div className={`w-10 h-10 rounded-none flex items-center justify-center transition-colors duration-200 ${
-                paymentMethod === 'cash' ? 'bg-gradient-to-br from-blue-600 to-sky-500' : 'bg-neutral-200 group-hover:bg-neutral-100'
+              <div className={`w-10 h-10  flex items-center justify-center transition-colors duration-200 ${
+                paymentMethod === 'cash' ? 'bg-brand-600' : 'bg-neutral-200 group-hover:bg-neutral-100'
               }`}>
                 <Banknote className={`w-5 h-5 transition-colors duration-200 ${paymentMethod === 'cash' ? 'text-white' : 'text-neutral-500  group-hover:text-neutral-900'}`} />
               </div>
 
               <div>
-                <p className={`text-[13px] font-bold transition-colors duration-200 ${paymentMethod === 'cash' ? 'text-neutral-900' : 'text-neutral-700'}`}>Cash</p>
-                <p className="text-[11px] text-neutral-400 mt-0.5 leading-snug">Pay in cash when you receive your order</p>
+                <p className={`text-sm font-medium transition-colors duration-200 ${paymentMethod === 'cash' ? 'text-neutral-900' : 'text-neutral-700'}`}>Cash</p>
+                <p className="text-xs text-neutral-500 mt-0.5 leading-snug">Pay in cash when you receive your order</p>
               </div>
             </button>
 
@@ -512,17 +513,17 @@ export default function NewOrderPage() {
             <button
               type="button"
               onClick={() => setPaymentMethod('instapay')}
-              className={`relative group flex flex-col items-start gap-3 p-4 rounded-none border-2 transition-all duration-200 text-left ${
+              className={`relative group flex flex-col items-start gap-3 p-4  border-2 transition-colors duration-200 text-start ${
                 paymentMethod === 'instapay'
                   ? 'border-neutral-200 bg-neutral-100  '
                   : 'border-neutral-200 bg-neutral-50 hover:border-neutral-200 hover:bg-neutral-100/40'
               }`}
             >
               {/* Selected check */}
-              <div className={`absolute top-3 right-3 w-5 h-5 rounded-none border-2 flex items-center justify-center transition-all duration-200 ${
+              <div className={`absolute top-3 end-3 w-5 h-5  border-2 flex items-center justify-center transition-colors duration-200 ${
                 paymentMethod === 'instapay'
-                  ? 'bg-gradient-to-br from-blue-600 to-sky-500 border-transparent'
-                  : 'border-neutral-300 bg-white group-hover:border-blue-300'
+                  ? 'bg-brand-600 border-transparent'
+                  : 'border-neutral-300 bg-white group-hover:border-brand-300'
               }`}>
                 {paymentMethod === 'instapay' && (
                   <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
@@ -531,35 +532,35 @@ export default function NewOrderPage() {
                 )}
               </div>
 
-              <div className={`w-10 h-10 rounded-none flex items-center justify-center transition-colors duration-200 ${
-                paymentMethod === 'instapay' ? 'bg-gradient-to-br from-blue-600 to-sky-500' : 'bg-neutral-200 group-hover:bg-neutral-100'
+              <div className={`w-10 h-10  flex items-center justify-center transition-colors duration-200 ${
+                paymentMethod === 'instapay' ? 'bg-brand-600' : 'bg-neutral-200 group-hover:bg-neutral-100'
               }`}>
                 <Smartphone className={`w-5 h-5 transition-colors duration-200 ${paymentMethod === 'instapay' ? 'text-white' : 'text-neutral-500  group-hover:text-neutral-900'}`} />
               </div>
 
               <div>
-                <p className={`text-[13px] font-bold transition-colors duration-200 ${paymentMethod === 'instapay' ? 'text-neutral-900' : 'text-neutral-700'}`}>InstaPay</p>
-                <p className="text-[11px] text-neutral-400 mt-0.5 leading-snug">Pay instantly via your mobile wallet</p>
+                <p className={`text-sm font-medium transition-colors duration-200 ${paymentMethod === 'instapay' ? 'text-neutral-900' : 'text-neutral-700'}`}>InstaPay</p>
+                <p className="text-xs text-neutral-500 mt-0.5 leading-snug">Pay instantly via your mobile wallet</p>
               </div>
             </button>
           </div>
 
           {/* InstaPay note */}
           {paymentMethod === 'instapay' && (
-            <div className="mt-4 flex items-start gap-2 bg-neutral-100 border border-neutral-200 rounded-none px-3 py-2.5 animate-fade-in-up">
+            <div className="mt-4 flex items-start gap-2 bg-neutral-100 border border-neutral-200 px-3 py-2.5 animate-fade-in-up rounded-xl">
               <Smartphone className="w-3.5 h-3.5 text-neutral-900 shrink-0 mt-0.5" />
-              <p className="text-[11px] text-neutral-900">Payment instructions will be sent after you confirm a pharmacy offer.</p>
+              <p className="text-xs text-neutral-900">Payment instructions will be sent after you confirm a pharmacy offer.</p>
             </div>
           )}
         </div>
 
         {/* Notes */}
-        <div className="bg-white rounded-[18px] border border-neutral-100 shadow-sm p-4 sm:p-6">
+        <div className="bg-white rounded-2xl border border-neutral-100 shadow-sm p-4 sm:p-6">
           <div className="flex items-center gap-2 mb-4">
-            <div className="w-8 h-8 bg-gradient-to-br from-blue-600 to-sky-500 rounded-[10px] shadow-sm flex items-center justify-center">
-              <StickyNote className="w-4 h-4 text-white" />
+            <div className="w-8 h-8 bg-neutral-100 rounded-lg shadow-sm flex items-center justify-center">
+              <StickyNote className="w-4 h-4 text-neutral-600" />
             </div>
-            <p className="text-[13px] font-semibold text-neutral-800">Notes <span className="text-neutral-400 font-normal">(Optional)</span></p>
+            <p className="text-sm font-medium text-neutral-800">Notes <span className="text-neutral-500 font-normal">(Optional)</span></p>
           </div>
           <Textarea
             placeholder="Any special instructions for the pharmacy..."
@@ -571,7 +572,7 @@ export default function NewOrderPage() {
 
         {/* Submit */}
         {!paymentMethod && (
-          <p className="text-center text-[11px] text-neutral-900 font-medium flex items-center justify-center gap-1.5 animate-fade-in-up">
+          <p className="text-center text-xs text-neutral-900 font-medium flex items-center justify-center gap-1.5 animate-fade-in-up">
             <Banknote className="w-3.5 h-3.5" />
             Select a payment method above to continue
           </p>

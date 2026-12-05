@@ -1,10 +1,10 @@
 {
   "brand": "PharmaLink",
   "buttons": {
-    "getStarted": "Get Started",
-    "getStartedFree": "Get Started Free",
-    "signIn": "Sign In",
-    "signOut": "Sign Out",
+    "getStarted": "Get started",
+    "getStartedFree": "Create an account",
+    "signIn": "Sign in",
+    "signOut": "Sign out",
     "register": "Register",
     "save": "Save",
     "saving": "Saving…",
@@ -18,10 +18,10 @@
     "previous": "Previous",
     "confirm": "Confirm",
     "search": "Search",
-    "viewAll": "View All",
+    "viewAll": "View all",
     "tryNow": "Try it now",
-    "seeHowItWorks": "See How It Works",
-    "learnMore": "Learn More"
+    "seeHowItWorks": "How it works",
+    "learnMore": "Learn more"
   },
   "states": {
     "loading": "Loading…",

@@ -68,8 +68,8 @@ export default function RegisterPage() {
 
   return (
     <div>
-      <h2 className="text-[11px] font-bold uppercase tracking-[0.2em] text-blue-600 mb-1">Join us</h2>
-      <h3 className="text-[32px] font-black tracking-tight mb-6">Create Account</h3>
+      <h1 className="page-title">Create an account</h1>
+      <p className="mt-2 mb-6 text-sm text-neutral-600">Request medicines from pharmacies near you, or list your pharmacy</p>
 
       {/* Google button — patients only */}
       <div className="mb-2">
@@ -84,7 +84,7 @@ export default function RegisterPage() {
             width="360"
           />
         </div>
-        <p className="text-center text-[10px] uppercase tracking-widest text-neutral-400 mt-2">
+        <p className="text-center text-xs text-neutral-500 mt-2">
           Patients only — instant sign-up
         </p>
       </div>
@@ -92,7 +92,7 @@ export default function RegisterPage() {
       {/* Divider */}
       <div className="flex items-center gap-4 my-6">
         <div className="flex-1 h-px bg-neutral-200" />
-        <span className="text-[10px] uppercase tracking-widest text-neutral-400">or register with email</span>
+        <span className="text-xs text-neutral-500">or register with email</span>
         <div className="flex-1 h-px bg-neutral-200" />
       </div>
 
@@ -100,14 +100,14 @@ export default function RegisterPage() {
       <div className="relative flex bg-neutral-100 rounded-full overflow-hidden mb-8 p-1">
         {/* sliding gradient indicator */}
         <div
-          className={`absolute inset-y-1 w-[calc(50%-4px)] rounded-full bg-gradient-to-r from-blue-600 to-sky-500 shadow-md shadow-blue-500/30 transition-transform duration-300 ease-out ${
+          className={`absolute inset-y-1 w-[calc(50%-4px)] rounded-full bg-brand-600 shadow-sm  transition-transform duration-300 ease-out ${
             role === 'pharmacy' ? 'translate-x-[calc(100%+4px)]' : 'translate-x-0'
           }`}
         />
         <button
           type="button"
           onClick={() => handleRoleChange('patient')}
-          className={`relative z-10 flex-1 py-3 text-[11px] uppercase tracking-widest transition-colors duration-200 ${
+          className={`relative z-10 flex-1 py-3 text-xs   transition-colors duration-200 ${
             role === 'patient' ? 'text-white' : 'text-neutral-500 hover:text-neutral-800'
           }`}
         >
@@ -116,7 +116,7 @@ export default function RegisterPage() {
         <button
           type="button"
           onClick={() => handleRoleChange('pharmacy')}
-          className={`relative z-10 flex-1 py-3 text-[11px] uppercase tracking-widest transition-colors duration-200 ${
+          className={`relative z-10 flex-1 py-3 text-xs   transition-colors duration-200 ${
             role === 'pharmacy' ? 'text-white' : 'text-neutral-500 hover:text-neutral-800'
           }`}
         >
@@ -172,7 +172,7 @@ export default function RegisterPage() {
           <div className="space-y-5 pt-6 animate-fade-in-up">
             <div className="flex items-center gap-3">
               <div className="flex-1 h-px bg-neutral-200" />
-              <p className="text-[11px] uppercase tracking-widest text-neutral-400 shrink-0">
+              <p className="text-xs text-neutral-500 shrink-0">
                 Pharmacy Details
               </p>
               <div className="flex-1 h-px bg-neutral-200" />
@@ -193,24 +193,24 @@ export default function RegisterPage() {
             />
 
             <div>
-              <label className="block text-[11px] uppercase tracking-widest text-neutral-500 mb-2">
+              <label className="block text-xs text-neutral-500 mb-2">
                 Governorate
               </label>
               <div className="relative">
                 <select
                   {...register('governorate' as any)}
-                  className="peer w-full py-2.5 bg-transparent text-[14px] focus:outline-none appearance-none cursor-pointer"
+                  className="peer w-full py-2.5 bg-transparent text-sm focus:outline-none appearance-none cursor-pointer"
                 >
                   <option value="">Select governorate</option>
                   {EGYPTIAN_GOVERNORATES.map((g) => (
                     <option key={g} value={g}>{g}</option>
                   ))}
                 </select>
-                <div className="absolute bottom-0 left-0 right-0 h-px bg-neutral-200" />
-                <div className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-blue-600 scale-x-0 peer-focus:scale-x-100 transition-transform duration-300 origin-left" />
+                <div className="absolute bottom-0 start-0 end-0 h-px bg-neutral-200" />
+                <div className="absolute bottom-0 start-0 end-0 h-[1.5px] bg-brand-600 scale-x-0 peer-focus:scale-x-100 transition-transform duration-300 origin-left" />
               </div>
               {(errors as any).governorate && (
-                <p className="mt-1.5 text-[11px] text-rose-600 font-medium">
+                <p className="mt-1.5 text-xs text-red-600 font-medium">
                   {(errors as any).governorate.message}
                 </p>
               )}
@@ -244,11 +244,11 @@ export default function RegisterPage() {
       </form>
 
       <div className="mt-8 text-center">
-        <p className="text-[11px] uppercase tracking-widest text-neutral-400">
+        <p className="text-xs text-neutral-500">
           Already have an account?{' '}
           <Link
             href="/login"
-            className="font-bold text-blue-600 hover:text-blue-700 transition-colors duration-200"
+            className="font-medium text-brand-600 hover:text-brand-700 transition-colors duration-200"
           >
             Sign In
           </Link>

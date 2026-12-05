@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useAuthStore } from '@/store/authStore';
 import { useOrderStore } from '@/store/orderStore';
 import { pharmacyService } from '@/lib/services/pharmacyService';
 import { userService } from '@/lib/services/userService';
@@ -15,7 +14,6 @@ import toast from 'react-hot-toast';
 import { Power, ArrowRight } from 'lucide-react';
 
 export default function PharmacyDashboard() {
-  const { user } = useAuthStore();
   const { orders, fetchOrders, isLoading } = useOrderStore();
   const [isOnline, setIsOnline] = useState(false);
   const [toggling, setToggling] = useState(false);
@@ -66,34 +64,37 @@ export default function PharmacyDashboard() {
   return (
     <div className="max-w-4xl">
       {/* Header */}
-      <div className="flex items-start justify-between mb-10">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between mb-8">
         <div>
-          <p className="text-[11px] uppercase tracking-widest text-neutral-400 mb-1">Dashboard</p>
-          <h1 className="text-[28px] font-light uppercase tracking-wide">
-            Welcome, {user?.name?.split(' ')[0]}
-          </h1>
+          <h1 className="page-title">Dashboard</h1>
+          <p className="mt-2 text-sm text-neutral-600">
+            {isOnline ? 'Open. Patients nearby can send you requests' : 'Closed. You will not receive new requests'}
+          </p>
         </div>
         <Button
-          variant={isOnline ? 'primary' : 'outline'}
-          size="sm"
+          variant="outline"
           onClick={toggleOnline}
           isLoading={toggling}
+          aria-pressed={isOnline}
         >
-          <Power className="w-3.5 h-3.5" />
-          {isOnline ? 'Online' : 'Offline'}
+          {!toggling && (
+            <span className={`w-2 h-2 rounded-full ${isOnline ? 'bg-brand-600' : 'bg-neutral-400'}`} aria-hidden />
+          )}
+          {isOnline ? 'Open' : 'Closed'}
+          <Power className="w-4 h-4 text-neutral-500" />
         </Button>
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-3 gap-px bg-neutral-200 border border-neutral-200 mb-10">
+      <div className="grid grid-cols-3 gap-px bg-neutral-200 border border-neutral-200 mb-10 rounded-xl overflow-hidden">
         {[
           { label: 'Pending Requests', value: pendingOrders.length },
           { label: 'Active Orders', value: activeOrders.length },
           { label: 'Delivered', value: deliveredCount },
         ].map((stat) => (
           <div key={stat.label} className="bg-white p-6 text-center">
-            <p className="text-[32px] font-light">{stat.value}</p>
-            <p className="text-[10px] uppercase tracking-widest text-neutral-400 mt-1">{stat.label}</p>
+            <p className="text-4xl font-normal">{stat.value}</p>
+            <p className="text-xs text-neutral-500 mt-1">{stat.label}</p>
           </div>
         ))}
       </div>
@@ -101,10 +102,10 @@ export default function PharmacyDashboard() {
       {/* Pending Orders */}
       <div className="mb-8">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-[11px] uppercase tracking-widest">Incoming Requests</h2>
+          <h2 className="section-title">Incoming Requests</h2>
           <Link
             href="/pharmacy/orders"
-            className="text-[11px] uppercase tracking-widest text-neutral-400 hover:text-black transition-colors inline-flex items-center gap-1"
+            className="text-xs text-neutral-500 hover:text-neutral-900 transition-colors inline-flex items-center gap-1"
           >
             View All <ArrowRight className="w-3 h-3" />
           </Link>
@@ -115,8 +116,8 @@ export default function PharmacyDashboard() {
             {[1, 2, 3].map((i) => <CardSkeleton key={i} />)}
           </div>
         ) : pendingOrders.length === 0 ? (
-          <div className="border border-neutral-200 p-10 text-center">
-            <p className="text-[12px] text-neutral-400">No pending requests</p>
+          <div className="border border-neutral-200 p-10 text-center rounded-xl bg-white">
+            <p className="text-xs text-neutral-500">No pending requests</p>
           </div>
         ) : (
           <div className="space-y-3">
@@ -124,14 +125,14 @@ export default function PharmacyDashboard() {
               <Link
                 key={order._id}
                 href={`/pharmacy/orders/${order._id}`}
-                className="block border border-neutral-200 p-5 hover:border-black transition-colors duration-300"
+                className="block border border-neutral-200 p-5 hover:border-neutral-900 transition-colors duration-300 rounded-xl bg-white"
               >
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-[13px] mb-1">
+                    <p className="text-sm mb-1">
                       {order.medicines.map((m) => `${m.name} x${m.quantity}`).join(', ')}
                     </p>
-                    <p className="text-[11px] text-neutral-400">
+                    <p className="text-xs text-neutral-500">
                       {order.deliveryType} · {formatDate(order.createdAt)}
                     </p>
                   </div>

@@ -58,18 +58,18 @@ export default function AdminOrdersPage() {
 
   return (
     <div className="max-w-5xl">
-      <p className="text-[11px] uppercase tracking-widest text-neutral-400 mb-1">Oversight</p>
-      <h1 className="text-[28px] font-light uppercase tracking-wide mb-8">All Orders</h1>
+      <p className="text-xs text-neutral-500 mb-1">Oversight</p>
+      <h1 className="page-title mb-8">All Orders</h1>
 
       <div className="flex gap-2 mb-6 flex-wrap">
         {FILTERS.map((f) => (
           <button
             key={f.value}
             onClick={() => setFilter(f.value)}
-            className={`px-4 py-2 text-[10px] uppercase tracking-widest border transition-colors duration-200 ${
+            className={`px-4 py-2 text-xs   border transition-colors duration-200 ${
               filter === f.value
-                ? 'bg-black text-white border-black'
-                : 'bg-white text-neutral-500 border-neutral-200 hover:border-black'
+                ? 'bg-neutral-900 text-white border-neutral-900'
+                : 'bg-white text-neutral-500 border-neutral-200 hover:border-neutral-900'
             }`}
           >
             {f.label}
@@ -80,37 +80,37 @@ export default function AdminOrdersPage() {
       {loading ? (
         <ListSkeleton count={5} />
       ) : orders.length === 0 ? (
-        <div className="border border-neutral-200 p-16 text-center">
+        <div className="border border-neutral-200 p-16 text-center rounded-xl bg-white">
           <ShoppingBag className="w-8 h-8 text-neutral-300 mx-auto mb-3" />
-          <p className="text-[12px] text-neutral-400">No orders found</p>
+          <p className="text-xs text-neutral-500">No orders found</p>
         </div>
       ) : (
-        <div className="border border-neutral-200">
+        <div className="border border-neutral-200 rounded-xl bg-white">
           <div className="grid grid-cols-12 gap-4 px-5 py-3 border-b border-neutral-200 bg-neutral-50">
-            <div className="col-span-2 text-[10px] uppercase tracking-widest text-neutral-400">ID</div>
-            <div className="col-span-3 text-[10px] uppercase tracking-widest text-neutral-400">Medicines</div>
-            <div className="col-span-2 text-[10px] uppercase tracking-widest text-neutral-400">Type</div>
-            <div className="col-span-2 text-[10px] uppercase tracking-widest text-neutral-400">Status</div>
-            <div className="col-span-2 text-[10px] uppercase tracking-widest text-neutral-400">Date</div>
-            <div className="col-span-1 text-[10px] uppercase tracking-widest text-neutral-400 text-right"></div>
+            <div className="col-span-2 text-xs text-neutral-500">ID</div>
+            <div className="col-span-3 text-xs text-neutral-500">Medicines</div>
+            <div className="col-span-2 text-xs text-neutral-500">Type</div>
+            <div className="col-span-2 text-xs text-neutral-500">Status</div>
+            <div className="col-span-2 text-xs text-neutral-500">Date</div>
+            <div className="col-span-1 text-xs text-neutral-500 text-end"></div>
           </div>
           {orders.map((order) => (
             <div key={order._id} className="grid grid-cols-12 gap-4 px-5 py-4 border-b border-neutral-100 items-center hover:bg-neutral-50 transition-colors">
-              <Link href={`/admin/orders/${order._id}`} className="col-span-2 text-[12px] text-neutral-500">
+              <Link href={`/admin/orders/${order._id}`} className="col-span-2 text-xs text-neutral-500">
                 #{order._id.slice(-8)}
               </Link>
-              <Link href={`/admin/orders/${order._id}`} className="col-span-3 text-[13px] truncate">
+              <Link href={`/admin/orders/${order._id}`} className="col-span-3 text-sm truncate">
                 {order.medicines.map((m) => m.name).join(', ')}
               </Link>
-              <Link href={`/admin/orders/${order._id}`} className="col-span-2 text-[12px] capitalize">{order.deliveryType}</Link>
+              <Link href={`/admin/orders/${order._id}`} className="col-span-2 text-xs capitalize">{order.deliveryType}</Link>
               <Link href={`/admin/orders/${order._id}`} className="col-span-2">
                 <Badge variant={statusVariant(order.status)}>{statusLabel(order.status)}</Badge>
               </Link>
-              <Link href={`/admin/orders/${order._id}`} className="col-span-2 text-[12px] text-neutral-500">{formatDate(order.createdAt)}</Link>
-              <div className="col-span-1 text-right">
+              <Link href={`/admin/orders/${order._id}`} className="col-span-2 text-xs text-neutral-500">{formatDate(order.createdAt)}</Link>
+              <div className="col-span-1 text-end">
                 <button
                   onClick={(e) => handleDelete(order._id, e)}
-                  className="text-neutral-400 hover:text-neutral-900 transition-colors"
+                  className="text-neutral-500 hover:text-neutral-900 transition-colors"
                   title="Delete order"
                 >
                   <Trash2 className="w-4 h-4" />
@@ -127,10 +127,10 @@ export default function AdminOrdersPage() {
             <button
               key={i}
               onClick={() => fetchOrders(i + 1)}
-              className={`w-8 h-8 text-[11px] border transition-colors ${
+              className={`w-8 h-8 text-xs border transition-colors ${
                 pagination.page === i + 1
-                  ? 'bg-black text-white border-black'
-                  : 'border-neutral-200 hover:border-black'
+                  ? 'bg-neutral-900 text-white border-neutral-900'
+                  : 'border-neutral-200 hover:border-neutral-900'
               }`}
             >
               {i + 1}

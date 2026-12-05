@@ -2,27 +2,7 @@ name: Staging — Deploy to Azure test server
 
 # Deploys a PharmaLink test copy to the Azure server at http://158.158.73.241:8080.
 #
-# Tests keep running on GitHub-hosted runners (ci.yml). Only after CI passes on
-# a push to main does this workflow build the images here, push them to GHCR,
-# and roll them out over SSH. Nothing is built on the (small, shared) server.
-#
-# Security:
-#   • Never runs for pull requests or forks: `workflow_run` is filtered to push
-#     events from this repository, and manual runs need write access.
-#   • SSH uses a dedicated deploy user and key (not a personal key); the
-#     server's host key is pinned, so a spoofed host is rejected.
-#   • Port 22 stays closed in Azure. Each run opens it for this runner's one
-#     IP, then always deletes the rule. Azure access is keyless (OIDC) and the
-#     identity may only edit the simon-nsg security group.
-#   • The GHCR pull uses this run's short-lived GITHUB_TOKEN, sent over stdin.
-#
-# Repository secrets used:
-#   STAGING_SSH_KEY      private key of the deploy user (ed25519)
-#   STAGING_HOST         158.158.73.241
-#   STAGING_USER         pharmalink-deploy
-#   STAGING_KNOWN_HOSTS  pinned `ssh-keyscan` line(s) for the host
-#   AZURE_CLIENT_ID / AZURE_TENANT_ID / AZURE_SUBSCRIPTION_ID
-#                        app "pharmalink-staging-deploy" (federated, no secret)
+
 on:
   workflow_run:
     workflows: [CI]

@@ -2,7 +2,7 @@
   "brand": "PharmaLink",
   "buttons": {
     "getStarted": "ابدأ الآن",
-    "getStartedFree": "ابدأ مجانًا",
+    "getStartedFree": "أنشئ حسابًا",
     "signIn": "تسجيل الدخول",
     "signOut": "تسجيل الخروج",
     "register": "إنشاء حساب",
@@ -20,7 +20,7 @@
     "search": "بحث",
     "viewAll": "عرض الكل",
     "tryNow": "جرّبه الآن",
-    "seeHowItWorks": "شاهد كيف يعمل",
+    "seeHowItWorks": "كيف يعمل",
     "learnMore": "اعرف المزيد"
   },
   "states": {

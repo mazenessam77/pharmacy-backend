@@ -10,6 +10,7 @@ import Badge from '@/components/ui/Badge';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
 import { CardSkeleton } from '@/components/ui/Skeleton';
+import ConfirmDeliveryForm from '@/components/delivery/ConfirmDeliveryForm';
 import { statusLabel, statusVariant, formatDateTime } from '@/lib/helpers';
 import { User, Prescription, OfferAvailability } from '@/types';
 import toast from 'react-hot-toast';
@@ -38,9 +39,9 @@ interface AlternativeRow {
 }
 
 const AVAILABILITY_META: Record<OfferAvailability, { label: string; cls: string }> = {
-  full: { label: 'Fully available', cls: 'border-emerald-600 text-emerald-700 bg-emerald-50' },
+  full: { label: 'Fully available', cls: 'border-brand-600 text-brand-700 bg-brand-50' },
   partial: { label: 'Partially available', cls: 'border-amber-500 text-amber-700 bg-amber-50' },
-  none: { label: 'Not available', cls: 'border-rose-500 text-rose-700 bg-rose-50' },
+  none: { label: 'Not available', cls: 'border-red-500 text-red-700 bg-red-50' },
 };
 
 /** Sticky prescription viewer with zoom — stays visible beside the offer form. */
@@ -49,9 +50,9 @@ function PrescriptionViewer({ prescription, error }: { prescription: Prescriptio
   const ok = prescription?.imageUrl?.startsWith('http');
 
   return (
-    <div className="border border-neutral-200 bg-white">
+    <div className="border border-neutral-200 bg-white rounded-xl">
       <div className="flex items-center justify-between border-b border-neutral-100 px-4 py-2.5">
-        <p className="text-[10px] uppercase tracking-widest text-neutral-400 flex items-center gap-1.5">
+        <p className="text-xs text-neutral-500 flex items-center gap-1.5">
           <FileText className="w-3.5 h-3.5" /> Prescription
         </p>
         {ok && (
@@ -60,18 +61,18 @@ function PrescriptionViewer({ prescription, error }: { prescription: Prescriptio
               type="button"
               aria-label="Zoom out"
               onClick={() => setZoom((z) => Math.max(1, +(z - 0.5).toFixed(1)))}
-              className="p-1.5 text-neutral-500 hover:text-black hover:bg-neutral-100 transition-colors"
+              className="p-1.5 text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100 transition-colors"
             >
               <ZoomOut className="w-4 h-4" />
             </button>
-            <span className="text-[11px] text-neutral-500 w-10 text-center tabular-nums">
+            <span className="text-xs text-neutral-500 w-10 text-center tabular-nums">
               {Math.round(zoom * 100)}%
             </span>
             <button
               type="button"
               aria-label="Zoom in"
               onClick={() => setZoom((z) => Math.min(4, +(z + 0.5).toFixed(1)))}
-              className="p-1.5 text-neutral-500 hover:text-black hover:bg-neutral-100 transition-colors"
+              className="p-1.5 text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100 transition-colors"
             >
               <ZoomIn className="w-4 h-4" />
             </button>
@@ -79,7 +80,7 @@ function PrescriptionViewer({ prescription, error }: { prescription: Prescriptio
               type="button"
               aria-label="Reset zoom"
               onClick={() => setZoom(1)}
-              className="p-1.5 text-neutral-500 hover:text-black hover:bg-neutral-100 transition-colors"
+              className="p-1.5 text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100 transition-colors"
             >
               <Maximize className="w-4 h-4" />
             </button>
@@ -96,7 +97,7 @@ function PrescriptionViewer({ prescription, error }: { prescription: Prescriptio
             className="object-contain"
           />
         ) : (
-          <p className="text-[13px] text-neutral-500 p-6">
+          <p className="text-sm text-neutral-500 p-6">
             {error ? 'The prescription image could not be loaded.' : 'Loading prescription…'}
           </p>
         )}
@@ -247,16 +248,16 @@ export default function PharmacyOrderDetailPage() {
   const nextStatus: Record<string, string> = {
     confirmed: 'preparing',
     preparing: 'out_for_delivery',
-    out_for_delivery: 'delivered',
+    // out_for_delivery -> delivered needs the patient's code (ConfirmDeliveryForm)
   };
 
   return (
     <div className="max-w-6xl">
-      <p className="text-[11px] uppercase tracking-widest text-neutral-400 mb-1">
-        Order #{currentOrder._id.slice(-8)}
+      <p className="text-xs text-neutral-500 mb-1">
+        Order <span className="figure">#{currentOrder._id.slice(-8)}</span>
       </p>
       <div className="flex items-start justify-between mb-6">
-        <h1 className="text-[28px] font-light uppercase tracking-wide">Order Details</h1>
+        <h1 className="page-title">Order Details</h1>
         <Badge variant={statusVariant(currentOrder.status)}>
           {statusLabel(currentOrder.status)}
         </Badge>
@@ -272,46 +273,46 @@ export default function PharmacyOrderDetailPage() {
 
         <div className="space-y-5 min-w-0">
           {/* Patient + order summary */}
-          <div className="border border-neutral-200 p-5">
+          <div className="border border-neutral-200 p-5 rounded-xl bg-white">
             <div className="grid grid-cols-2 gap-5">
               <div>
-                <p className="text-[10px] uppercase tracking-widest text-neutral-400 mb-1">Patient</p>
-                <p className="text-[14px]">{typeof patient === 'object' ? patient.name : '—'}</p>
+                <p className="text-xs text-neutral-500 mb-1">Patient</p>
+                <p className="text-sm">{typeof patient === 'object' ? patient.name : '—'}</p>
                 {typeof patient === 'object' && patient.phone && (
-                  <p className="text-[12px] text-neutral-500">{patient.phone}</p>
+                  <p className="text-xs text-neutral-500">{patient.phone}</p>
                 )}
               </div>
               <div>
-                <p className="text-[10px] uppercase tracking-widest text-neutral-400 mb-1">Delivery · Date</p>
-                <p className="text-[13px] capitalize">{currentOrder.deliveryType}</p>
-                <p className="text-[12px] text-neutral-500">{formatDateTime(currentOrder.createdAt)}</p>
+                <p className="text-xs text-neutral-500 mb-1">Delivery · Date</p>
+                <p className="text-sm capitalize">{currentOrder.deliveryType}</p>
+                <p className="text-xs text-neutral-500">{formatDateTime(currentOrder.createdAt)}</p>
               </div>
             </div>
             <div className="mt-4 pt-4 border-t border-neutral-100">
-              <p className="text-[10px] uppercase tracking-widest text-neutral-400 mb-1">Requested</p>
+              <p className="text-xs text-neutral-500 mb-1">Requested</p>
               {currentOrder.medicines.length > 0 ? (
                 <ul className="space-y-0.5">
                   {currentOrder.medicines.map((m, i) => (
-                    <li key={i} className="text-[13px]">
-                      {m.name} <span className="text-neutral-400">x{m.quantity}</span>
+                    <li key={i} className="text-sm">
+                      {m.name} <span className="text-neutral-500">x{m.quantity}</span>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="text-[13px] text-neutral-500">
-                  📄 Prescription only — read the image and compose the offer.
+                <p className="text-sm text-neutral-500">
+                  Prescription only. Read the image and compose the offer.
                 </p>
               )}
               {currentOrder.notes && (
-                <p className="text-[12px] text-neutral-500 mt-2">“{currentOrder.notes}”</p>
+                <p className="text-xs text-neutral-500 mt-2">“{currentOrder.notes}”</p>
               )}
             </div>
           </div>
 
           {/* Inline offer form — the prescription stays visible on the left */}
           {canOffer && (
-            <div className="border border-neutral-200 p-5">
-              <p className="text-[10px] uppercase tracking-widest text-neutral-400 mb-4 flex items-center gap-1.5">
+            <div className="border border-neutral-200 p-5 rounded-xl bg-white">
+              <p className="text-xs text-neutral-500 mb-4 flex items-center gap-1.5">
                 <Send className="w-3.5 h-3.5" /> Your Offer
               </p>
 
@@ -320,7 +321,7 @@ export default function PharmacyOrderDetailPage() {
                   <div key={i} className="flex items-end gap-2">
                     <div className="flex-1 min-w-0">
                       {i < requestedCount ? (
-                        <p className="text-[11px] uppercase tracking-widest text-neutral-500 mb-2 truncate">
+                        <p className="text-xs text-neutral-500 mb-2 truncate">
                           {med.name}
                         </p>
                       ) : (
@@ -356,13 +357,13 @@ export default function PharmacyOrderDetailPage() {
                         onChange={(e) => setMed(i, { inStock: e.target.checked })}
                         className="w-3.5 h-3.5 accent-black"
                       />
-                      <span className="text-[10px] uppercase tracking-widest text-neutral-500">Stock</span>
+                      <span className="text-xs text-neutral-500">Stock</span>
                     </label>
                     {i >= requestedCount && (
                       <button
                         type="button"
                         onClick={() => setMeds((prev) => prev.filter((_, k) => k !== i))}
-                        className="pb-3 text-neutral-400 hover:text-neutral-900 transition-colors"
+                        className="pb-3 text-neutral-500 hover:text-neutral-900 transition-colors"
                         aria-label="Remove medicine"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -373,7 +374,7 @@ export default function PharmacyOrderDetailPage() {
                 <button
                   type="button"
                   onClick={() => setMeds((p) => [...p, { name: '', quantity: '1', price: '', inStock: true }])}
-                  className="text-[11px] uppercase tracking-widest text-neutral-500 hover:text-neutral-900 transition-colors inline-flex items-center gap-1.5"
+                  className="text-xs text-neutral-500 hover:text-neutral-900 transition-colors inline-flex items-center gap-1.5"
                 >
                   <Plus className="w-3.5 h-3.5" /> Add Medicine
                 </button>
@@ -381,7 +382,7 @@ export default function PharmacyOrderDetailPage() {
 
               {/* Alternatives for unavailable items */}
               <div className="mt-5 pt-4 border-t border-neutral-100">
-                <p className="text-[10px] uppercase tracking-widest text-neutral-400 mb-3">
+                <p className="text-xs text-neutral-500 mb-3">
                   Alternatives (for unavailable items)
                 </p>
                 {alternatives.map((alt, i) => (
@@ -418,7 +419,7 @@ export default function PharmacyOrderDetailPage() {
                     <button
                       type="button"
                       onClick={() => setAlternatives((p) => p.filter((_, k) => k !== i))}
-                      className="pb-3 text-neutral-400 hover:text-neutral-900 transition-colors"
+                      className="pb-3 text-neutral-500 hover:text-neutral-900 transition-colors"
                       aria-label="Remove alternative"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -430,7 +431,7 @@ export default function PharmacyOrderDetailPage() {
                   onClick={() =>
                     setAlternatives((p) => [...p, { originalName: '', alternativeName: '', alternativePrice: '' }])
                   }
-                  className="text-[11px] uppercase tracking-widest text-neutral-500 hover:text-neutral-900 transition-colors inline-flex items-center gap-1.5"
+                  className="text-xs text-neutral-500 hover:text-neutral-900 transition-colors inline-flex items-center gap-1.5"
                 >
                   <Plus className="w-3.5 h-3.5" /> Add Alternative
                 </button>
@@ -438,17 +439,17 @@ export default function PharmacyOrderDetailPage() {
 
               {/* Availability */}
               <div className="mt-5 pt-4 border-t border-neutral-100">
-                <p className="text-[10px] uppercase tracking-widest text-neutral-400 mb-2">Availability</p>
+                <p className="text-xs text-neutral-500 mb-2">Availability</p>
                 <div className="flex gap-2 flex-wrap">
                   {(Object.keys(AVAILABILITY_META) as OfferAvailability[]).map((key) => (
                     <button
                       key={key}
                       type="button"
                       onClick={() => setAvailabilityOverride(key === derivedAvailability ? null : key)}
-                      className={`px-3 py-1.5 border text-[11px] uppercase tracking-widest transition-colors ${
+                      className={`px-3 py-1.5 border text-xs   transition-colors ${
                         availability === key
                           ? AVAILABILITY_META[key].cls
-                          : 'border-neutral-200 text-neutral-400 hover:text-neutral-700'
+                          : 'border-neutral-200 text-neutral-500 hover:text-neutral-700'
                       }`}
                     >
                       {AVAILABILITY_META[key].label}
@@ -474,7 +475,7 @@ export default function PharmacyOrderDetailPage() {
                 />
               </div>
               <div className="mt-3">
-                <label className="block text-[11px] uppercase tracking-widest text-neutral-500 mb-2">
+                <label className="block text-xs text-neutral-500 mb-2">
                   Pharmacist notes <span className="text-neutral-300 normal-case">(optional)</span>
                 </label>
                 <textarea
@@ -482,17 +483,17 @@ export default function PharmacyOrderDetailPage() {
                   onChange={(e) => setNotes(e.target.value.slice(0, 500))}
                   rows={2}
                   placeholder="e.g. Alternative has the same active ingredient…"
-                  className="w-full border border-neutral-200 p-2.5 text-[13px] focus:outline-none focus:border-black transition-colors resize-none"
+                  className="w-full border border-neutral-200 p-2.5 text-sm focus:outline-none focus:border-neutral-900 transition-colors resize-none rounded-xl bg-white"
                 />
               </div>
 
               {/* Totals + submit */}
               <div className="mt-4 pt-4 border-t border-neutral-100 flex items-center justify-between">
-                <div className="text-[12px] text-neutral-500 space-y-0.5">
-                  <p>Medicines: <span className="text-neutral-900 font-medium">{medsSubtotal.toFixed(2)} EGP</span></p>
+                <div className="text-xs text-neutral-500 space-y-0.5">
+                  <p>Medicines: <span className="figure text-neutral-900 font-medium">{medsSubtotal.toFixed(2)} EGP</span></p>
                   <p>
                     Total with delivery:{' '}
-                    <span className="text-neutral-900 font-semibold">{grandTotal.toFixed(2)} EGP</span>
+                    <span className="figure text-neutral-900 font-medium">{grandTotal.toFixed(2)} EGP</span>
                   </p>
                 </div>
                 <Button onClick={handleSubmitOffer} isLoading={submitting}>
@@ -501,6 +502,10 @@ export default function PharmacyOrderDetailPage() {
                 </Button>
               </div>
             </div>
+          )}
+
+          {currentOrder.status === 'out_for_delivery' && (
+            <ConfirmDeliveryForm orderId={currentOrder._id} onConfirmed={() => fetchOrder(id)} />
           )}
 
           {/* Post-offer lifecycle actions */}

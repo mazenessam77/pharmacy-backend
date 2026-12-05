@@ -3,13 +3,13 @@
     "features": "المميزات",
     "categories": "الفئات",
     "howItWorks": "كيف يعمل",
-    "news": "الأخبار",
+    "news": "للصيدليات",
     "about": "من نحن"
   },
   "actions": {
     "signIn": "تسجيل الدخول",
     "getStarted": "ابدأ الآن",
-    "getStartedFree": "ابدأ مجانًا"
+    "getStartedFree": "أنشئ حسابًا"
   },
   "aria": {
     "openMenu": "فتح القائمة",

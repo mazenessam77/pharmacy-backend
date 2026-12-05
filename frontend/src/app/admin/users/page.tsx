@@ -61,8 +61,8 @@ export default function AdminUsersPage() {
 
   return (
     <div className="max-w-5xl">
-      <p className="text-[11px] uppercase tracking-widest text-neutral-400 mb-1">Management</p>
-      <h1 className="text-[28px] font-light uppercase tracking-wide mb-8">Users</h1>
+      <p className="text-xs text-neutral-500 mb-1">Management</p>
+      <h1 className="page-title mb-8">Users</h1>
 
       {/* Filters */}
       <div className="flex gap-4 mb-6">
@@ -78,10 +78,10 @@ export default function AdminUsersPage() {
             <button
               key={role}
               onClick={() => setRoleFilter(role)}
-              className={`px-4 py-2 text-[10px] uppercase tracking-widest border transition-colors ${
+              className={`px-4 py-2 text-xs   border transition-colors ${
                 roleFilter === role
-                  ? 'bg-black text-white border-black'
-                  : 'border-neutral-200 text-neutral-500 hover:border-black'
+                  ? 'bg-neutral-900 text-white border-neutral-900'
+                  : 'border-neutral-200 text-neutral-500 hover:border-neutral-900'
               }`}
             >
               {role || 'All'}
@@ -93,24 +93,24 @@ export default function AdminUsersPage() {
       {loading ? (
         <ListSkeleton count={5} />
       ) : users.length === 0 ? (
-        <div className="border border-neutral-200 p-16 text-center">
+        <div className="border border-neutral-200 p-16 text-center rounded-xl bg-white">
           <Users className="w-8 h-8 text-neutral-300 mx-auto mb-3" />
-          <p className="text-[12px] text-neutral-400">No users found</p>
+          <p className="text-xs text-neutral-500">No users found</p>
         </div>
       ) : (
-        <div className="border border-neutral-200">
+        <div className="border border-neutral-200 rounded-xl bg-white">
           <div className="grid grid-cols-12 gap-4 px-5 py-3 border-b border-neutral-200 bg-neutral-50">
-            <div className="col-span-3 text-[10px] uppercase tracking-widest text-neutral-400">Name</div>
-            <div className="col-span-3 text-[10px] uppercase tracking-widest text-neutral-400">Email</div>
-            <div className="col-span-2 text-[10px] uppercase tracking-widest text-neutral-400">Role</div>
-            <div className="col-span-2 text-[10px] uppercase tracking-widest text-neutral-400">Status</div>
-            <div className="col-span-2 text-[10px] uppercase tracking-widest text-neutral-400 text-right">Actions</div>
+            <div className="col-span-3 text-xs text-neutral-500">Name</div>
+            <div className="col-span-3 text-xs text-neutral-500">Email</div>
+            <div className="col-span-2 text-xs text-neutral-500">Role</div>
+            <div className="col-span-2 text-xs text-neutral-500">Status</div>
+            <div className="col-span-2 text-xs text-neutral-500 text-end">Actions</div>
 
           </div>
           {users.map((u) => (
             <div key={u._id} className="grid grid-cols-12 gap-4 px-5 py-4 border-b border-neutral-100 items-center">
-              <div className="col-span-3 text-[13px]">{u.name}</div>
-              <div className="col-span-3 text-[13px] text-neutral-500 truncate">{u.email}</div>
+              <div className="col-span-3 text-sm">{u.name}</div>
+              <div className="col-span-3 text-sm text-neutral-500 truncate">{u.email}</div>
               <div className="col-span-2">
                 <Badge>{u.role}</Badge>
               </div>
@@ -121,19 +121,19 @@ export default function AdminUsersPage() {
                   <Badge variant="success">Active</Badge>
                 )}
               </div>
-              <div className="col-span-2 text-right flex justify-end gap-3">
+              <div className="col-span-2 text-end flex justify-end gap-3">
                 {u.role !== 'admin' && (
                   <>
                     <button
                       onClick={() => handleBan(u._id)}
-                      className="text-neutral-400 hover:text-black transition-colors"
+                      className="text-neutral-500 hover:text-neutral-900 transition-colors"
                       title={u.isBanned ? 'Unban' : 'Ban'}
                     >
                       {u.isBanned ? <CheckCircle className="w-4 h-4" /> : <Ban className="w-4 h-4" />}
                     </button>
                     <button
                       onClick={() => handleDelete(u._id, u.name)}
-                      className="text-neutral-400 hover:text-neutral-900 transition-colors"
+                      className="text-neutral-500 hover:text-neutral-900 transition-colors"
                       title="Delete user"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -152,10 +152,10 @@ export default function AdminUsersPage() {
             <button
               key={i}
               onClick={() => fetchUsers(i + 1)}
-              className={`w-8 h-8 text-[11px] border transition-colors ${
+              className={`w-8 h-8 text-xs border transition-colors ${
                 pagination.page === i + 1
-                  ? 'bg-black text-white border-black'
-                  : 'border-neutral-200 hover:border-black'
+                  ? 'bg-neutral-900 text-white border-neutral-900'
+                  : 'border-neutral-200 hover:border-neutral-900'
               }`}
             >
               {i + 1}

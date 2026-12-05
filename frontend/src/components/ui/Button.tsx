@@ -9,20 +9,22 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   isLoading?: boolean;
 }
 
-// Monochrome / editorial: solid black or outlined, square, uppercase.
+// Pharmacy green is the only filled colour: it marks the primary action.
+// `indigo` and `success` are legacy names kept as aliases of primary.
+const primary = 'bg-brand-600 text-white hover:bg-brand-700';
 const variants = {
-  primary: 'bg-black text-white hover:bg-neutral-800 active:scale-[0.99]',
-  indigo: 'bg-gradient-to-r from-blue-600 to-sky-500 text-white rounded-full hover:shadow-lg hover:shadow-blue-500/30 active:scale-[0.99]',
-  danger: 'bg-black text-white hover:bg-neutral-800 active:scale-[0.99]',
-  success: 'bg-black text-white hover:bg-neutral-800 active:scale-[0.99]',
-  outline: 'border border-black text-black bg-white hover:bg-black hover:text-white active:scale-[0.99]',
-  ghost: 'text-black hover:underline underline-offset-4',
+  primary,
+  indigo: primary,
+  success: primary,
+  danger: 'bg-red-600 text-white hover:bg-red-700',
+  outline: 'bg-white text-neutral-900 border border-neutral-300 hover:bg-neutral-50 hover:border-neutral-400',
+  ghost: 'text-neutral-700 hover:bg-neutral-100 hover:text-neutral-900',
 };
 
 const sizes = {
-  sm: 'px-5 py-2 text-[11px] tracking-[0.12em]',
-  md: 'px-7 py-2.5 text-[11px] tracking-[0.15em]',
-  lg: 'px-8 py-3.5 text-[12px] tracking-[0.18em]',
+  sm: 'h-8 px-3 text-sm gap-1.5',
+  md: 'h-10 px-4 text-sm gap-2',
+  lg: 'h-12 px-5 text-base gap-2',
 };
 
 const Button = forwardRef<HTMLButtonElement, ButtonProps>(
@@ -30,7 +32,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     <button
       ref={ref}
       disabled={disabled || isLoading}
-      className={`inline-flex items-center justify-center gap-2 font-medium uppercase transition-all duration-200 select-none disabled:opacity-40 disabled:cursor-not-allowed ${variants[variant]} ${sizes[size]} ${className}`}
+      className={`inline-flex items-center justify-center rounded-lg font-medium whitespace-nowrap select-none transition-[color,background-color,border-color,transform] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 ${variants[variant]} ${sizes[size]} ${className}`}
       {...props}
     >
       {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
