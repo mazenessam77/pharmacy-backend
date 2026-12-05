@@ -11,7 +11,8 @@ import { CardSkeleton } from '@/components/ui/Skeleton';
 import { statusLabel, statusVariant, formatDate } from '@/lib/helpers';
 import { getSocket } from '@/lib/socket';
 import toast from 'react-hot-toast';
-import { Power, ArrowRight } from 'lucide-react';
+import { Power, ArrowRight, Inbox } from 'lucide-react';
+import PageHeader from '@/components/shared/PageHeader';
 
 export default function PharmacyDashboard() {
   const { orders, fetchOrders, isLoading } = useOrderStore();
@@ -62,89 +63,85 @@ export default function PharmacyDashboard() {
   const deliveredCount = orders.filter((o) => o.status === 'delivered').length;
 
   return (
-    <div className="max-w-4xl">
-      {/* Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between mb-8">
-        <div>
-          <h1 className="page-title">Dashboard</h1>
-          <p className="mt-2 text-sm text-neutral-600">
-            {isOnline ? 'Open. Patients nearby can send you requests' : 'Closed. You will not receive new requests'}
-          </p>
-        </div>
-        <Button
-          variant="outline"
-          onClick={toggleOnline}
-          isLoading={toggling}
-          aria-pressed={isOnline}
-        >
-          {!toggling && (
-            <span className={`w-2 h-2 rounded-full ${isOnline ? 'bg-brand-600' : 'bg-neutral-400'}`} aria-hidden />
-          )}
-          {isOnline ? 'Open' : 'Closed'}
-          <Power className="w-4 h-4 text-neutral-500" />
-        </Button>
-      </div>
+    <div className="max-w-5xl">
+      <PageHeader
+        title="Dashboard"
+        description={isOnline ? 'Open. Patients in your area can send you requests' : 'Closed. You will not receive new requests'}
+        actions={
+          <Button variant="outline" onClick={toggleOnline} isLoading={toggling} aria-pressed={isOnline}>
+            {!toggling && (
+              <span className={`w-2 h-2 rounded-full ${isOnline ? 'bg-brand-600' : 'bg-neutral-400'}`} aria-hidden />
+            )}
+            {isOnline ? 'Open' : 'Closed'}
+            <Power className="w-4 h-4 text-neutral-500" aria-hidden />
+          </Button>
+        }
+      />
 
-      {/* Stats */}
-      <div className="grid grid-cols-3 gap-px bg-neutral-200 border border-neutral-200 mb-10 rounded-xl overflow-hidden">
+      <div className="grid grid-cols-3 gap-3 sm:gap-4 mb-8">
         {[
-          { label: 'Pending Requests', value: pendingOrders.length },
-          { label: 'Active Orders', value: activeOrders.length },
+          { label: 'Pending requests', value: pendingOrders.length, highlight: pendingOrders.length > 0 },
+          { label: 'Active orders', value: activeOrders.length },
           { label: 'Delivered', value: deliveredCount },
-        ].map((stat) => (
-          <div key={stat.label} className="bg-white p-6 text-center">
-            <p className="text-4xl font-normal">{stat.value}</p>
-            <p className="text-xs text-neutral-500 mt-1">{stat.label}</p>
+        ].map((s) => (
+          <div key={s.label} className="card px-3 py-3 sm:px-5 sm:py-4">
+            <p className="text-xs sm:text-sm text-neutral-600 leading-4 sm:leading-5">{s.label}</p>
+            <p className={`mt-1.5 sm:mt-2 text-2xl sm:text-3xl font-medium tabular-nums ${s.highlight ? 'text-brand-700' : 'text-neutral-900'}`}>
+              {s.value}
+            </p>
           </div>
         ))}
       </div>
 
-      {/* Pending Orders */}
-      <div className="mb-8">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="section-title">Incoming Requests</h2>
+      <section className="card">
+        <div className="flex items-center justify-between h-14 px-4 sm:px-5 border-b border-neutral-200">
+          <h2 className="section-title">Incoming requests</h2>
           <Link
             href="/pharmacy/orders"
-            className="text-xs text-neutral-500 hover:text-neutral-900 transition-colors inline-flex items-center gap-1"
+            className="inline-flex items-center gap-1 h-10 -me-2 px-2 rounded-lg text-sm text-neutral-600 hover:text-neutral-900 transition-colors"
           >
-            View All <ArrowRight className="w-3 h-3" />
+            All orders <ArrowRight className="w-4 h-4 icon-directional" aria-hidden />
           </Link>
         </div>
 
         {isLoading ? (
-          <div className="space-y-3">
-            {[1, 2, 3].map((i) => <CardSkeleton key={i} />)}
-          </div>
+          <div className="p-4 sm:p-5 space-y-3">{[1, 2, 3].map((i) => <CardSkeleton key={i} />)}</div>
         ) : pendingOrders.length === 0 ? (
-          <div className="border border-neutral-200 p-10 text-center rounded-xl bg-white">
-            <p className="text-xs text-neutral-500">No pending requests</p>
+          <div className="py-12 sm:py-16 px-5 text-center">
+            <Inbox className="w-6 h-6 text-neutral-400 mx-auto mb-3" strokeWidth={1.5} aria-hidden />
+            <p className="text-sm font-medium text-neutral-900">No pending requests</p>
+            <p className="text-sm text-neutral-600 mt-1">
+              {isOnline ? 'New requests from your area appear here' : 'Open the pharmacy to start receiving requests'}
+            </p>
           </div>
         ) : (
-          <div className="space-y-3">
+          <ul className="divide-y divide-neutral-100">
             {pendingOrders.slice(0, 5).map((order) => (
-              <Link
-                key={order._id}
-                href={`/pharmacy/orders/${order._id}`}
-                className="block border border-neutral-200 p-5 hover:border-neutral-900 transition-colors duration-300 rounded-xl bg-white"
-              >
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm mb-1">
-                      {order.medicines.map((m) => `${m.name} x${m.quantity}`).join(', ')}
+              <li key={order._id}>
+                <Link
+                  href={`/pharmacy/orders/${order._id}`}
+                  className="flex items-center gap-3 sm:gap-4 px-4 sm:px-5 py-3.5 hover:bg-neutral-50 transition-colors group focus-visible:outline-none focus-visible:bg-neutral-50"
+                >
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium text-neutral-900 truncate">
+                      {order.medicines.length > 0
+                        ? order.medicines.map((m) => `${m.name} ×${m.quantity}`).join(', ')
+                        : 'Prescription request'}
                     </p>
-                    <p className="text-xs text-neutral-500">
-                      {order.deliveryType} · {formatDate(order.createdAt)}
+                    <p className="text-xs text-neutral-500 mt-0.5">
+                      <span className="capitalize">{order.deliveryType}</span>
+                      <span aria-hidden> · </span>
+                      <span className="tabular-nums">{formatDate(order.createdAt)}</span>
                     </p>
                   </div>
-                  <Badge variant={statusVariant(order.status)}>
-                    {statusLabel(order.status)}
-                  </Badge>
-                </div>
-              </Link>
+                  <Badge variant={statusVariant(order.status)}>{statusLabel(order.status)}</Badge>
+                  <ArrowRight className="hidden sm:block w-4 h-4 text-neutral-400 group-hover:text-neutral-700 transition-colors icon-directional" aria-hidden />
+                </Link>
+              </li>
             ))}
-          </div>
+          </ul>
         )}
-      </div>
+      </section>
     </div>
   );
 }

@@ -52,7 +52,7 @@ export default function TrackingMap({
     }
   }, [isLoaded, snapshot.route?.polyline]);
 
-  const wrap = 'relative w-full h-[320px] sm:h-[380px] rounded-2xl overflow-hidden border border-neutral-100 shadow-sm bg-neutral-50';
+  const wrap = 'relative w-full h-[320px] sm:h-[380px] rounded-xl overflow-hidden border border-neutral-100 shadow-[0_1px_2px_rgba(0,0,0,0.04)] bg-neutral-50';
 
   if (!apiKey) {
     return (

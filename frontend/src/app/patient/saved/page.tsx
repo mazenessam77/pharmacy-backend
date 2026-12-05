@@ -91,7 +91,7 @@ function TabButton({
       onClick={onClick}
       className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-medium transition-colors duration-200 ${
         active
-          ? 'bg-white text-red-600 shadow-sm'
+          ? 'bg-white text-red-600 shadow-[0_1px_2px_rgba(0,0,0,0.04)]'
           : 'text-neutral-500 hover:text-neutral-700'
       }`}
     >
@@ -201,7 +201,7 @@ function SavedCard({ item }: { item: SavedMedication }) {
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-neutral-100 shadow-sm p-5">
+    <div className="bg-white rounded-xl border border-neutral-100 shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-5">
       <div className="flex items-start gap-4">
         <MedicineIcon name={med.name} size="lg" />
 
@@ -322,8 +322,8 @@ function BasketsTab() {
       {loading && !loaded ? (
         <div className="space-y-4">{[1, 2].map((i) => <CardSkeleton key={i} />)}</div>
       ) : baskets.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-neutral-100 shadow-sm py-16 text-center">
-          <div className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4 bg-neutral-100">
+        <div className="bg-white rounded-xl border border-neutral-100 shadow-[0_1px_2px_rgba(0,0,0,0.04)] py-16 text-center">
+          <div className="w-16 h-16 rounded-xl flex items-center justify-center mx-auto mb-4 bg-neutral-100">
             <ShoppingBasket className="w-7 h-7 text-neutral-600" />
           </div>
           <p className="text-sm font-medium text-neutral-500 mb-4">
@@ -387,7 +387,7 @@ function BasketCard({
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-neutral-100 shadow-sm p-5">
+    <div className="bg-white rounded-xl border border-neutral-100 shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-5">
       <div className="flex items-start justify-between gap-3 mb-3">
         <div className="flex items-center gap-3 min-w-0">
           <div className="w-11 h-11 rounded-xl bg-neutral-100 flex items-center justify-center shrink-0">
@@ -641,7 +641,7 @@ function BasketModal({
 
         <div className="flex gap-3 pt-2">
           <Button variant="indigo" onClick={handleSave} isLoading={saving} className="flex-1 rounded-xl">
-            {existing ? 'Save Changes' : 'Create Basket'}
+            {existing ? 'Save changes' : 'Create basket'}
           </Button>
           <Button variant="outline" onClick={onClose} className="flex-1 rounded-xl">
             Cancel

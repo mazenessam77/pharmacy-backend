@@ -100,7 +100,7 @@ export default function RegisterPage() {
       <div className="relative flex bg-neutral-100 rounded-full overflow-hidden mb-8 p-1">
         {/* sliding gradient indicator */}
         <div
-          className={`absolute inset-y-1 w-[calc(50%-4px)] rounded-full bg-brand-600 shadow-sm  transition-transform duration-300 ease-out ${
+          className={`absolute inset-y-1 w-[calc(50%-4px)] rounded-full bg-brand-600 shadow-[0_1px_2px_rgba(0,0,0,0.04)]  transition-transform duration-300 ease-out ${
             role === 'pharmacy' ? 'translate-x-[calc(100%+4px)]' : 'translate-x-0'
           }`}
         />

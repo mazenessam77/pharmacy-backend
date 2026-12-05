@@ -295,7 +295,9 @@ export interface AdminStats {
   totalPatients: number;
   totalPharmacies: number;
   totalOrders: number;
-  todayOrders: number;
+  /** Older field name; the API sends `ordersToday`. */
+  todayOrders?: number;
+  ordersToday?: number;
   deliveredOrders: number;
 }
 

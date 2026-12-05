@@ -77,7 +77,7 @@ export default function PrescriptionDetailPage() {
 
       <div className="grid md:grid-cols-2 gap-5">
         {/* Original image */}
-        <div className="rounded-2xl border border-neutral-100 shadow-sm overflow-hidden">
+        <div className="rounded-xl border border-neutral-100 shadow-[0_1px_2px_rgba(0,0,0,0.04)] overflow-hidden">
           <div className="px-4 py-2.5 border-b border-neutral-100 flex items-center gap-2 text-xs text-neutral-500 font-medium">
             <FileText className="w-3.5 h-3.5" /> Original
           </div>
@@ -93,7 +93,7 @@ export default function PrescriptionDetailPage() {
 
         {/* Details */}
         <div className="space-y-5">
-          <div className="rounded-2xl border border-neutral-100 shadow-sm p-4">
+          <div className="rounded-xl border border-neutral-100 shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-4">
             <p className="text-xs text-neutral-500 mb-3">{meta.hint}</p>
             <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-neutral-500">
               <span>Uploaded</span><span className="text-end text-neutral-700">{formatDateTime(p.createdAt)}</span>
@@ -110,7 +110,7 @@ export default function PrescriptionDetailPage() {
 
           {/* Legacy: medicines extracted by the retired auto-reader */}
           {meds.length > 0 && (
-            <div className="rounded-2xl border border-neutral-100 shadow-sm overflow-hidden">
+            <div className="rounded-xl border border-neutral-100 shadow-[0_1px_2px_rgba(0,0,0,0.04)] overflow-hidden">
               <div className="px-4 py-2.5 border-b border-neutral-100 flex items-center gap-2 text-xs text-neutral-500 font-medium">
                 <Pill className="w-3.5 h-3.5" /> Extracted Medicines
               </div>

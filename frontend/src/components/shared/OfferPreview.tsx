@@ -20,7 +20,7 @@ export default function OfferPreview({ className = '' }: { className?: string })
   return (
     <div
       dir="ltr"
-      className={`w-full max-w-md rounded-2xl bg-white border border-neutral-200 shadow-[0_8px_24px_rgba(0,0,0,0.06)] overflow-hidden ${className}`}
+      className={`w-full max-w-md rounded-xl bg-white border border-neutral-200 shadow-[0_8px_24px_rgba(0,0,0,0.06)] overflow-hidden ${className}`}
       aria-label="Example: a medicine request and three pharmacy offers"
       role="img"
     >

@@ -12,7 +12,7 @@ const links: SidebarLink[] = [
   { href: '/pharmacy/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/pharmacy/orders', label: 'Orders', icon: ShoppingBag },
   { href: '/pharmacy/inventory', label: 'Inventory', icon: Package },
-  { href: '/pharmacy/side-effects', label: 'Side Effects', icon: AlertTriangle },
+  { href: '/pharmacy/side-effects', label: 'Side effects', icon: AlertTriangle },
   { href: '/pharmacy/chat', label: 'Messages', icon: MessageCircle },
   { href: '/pharmacy/settings', label: 'Settings', icon: Settings },
 ];

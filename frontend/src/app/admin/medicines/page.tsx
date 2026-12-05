@@ -10,7 +10,9 @@ import Modal from '@/components/ui/Modal';
 import Textarea from '@/components/ui/Textarea';
 import { ListSkeleton } from '@/components/ui/Skeleton';
 import toast from 'react-hot-toast';
-import { Plus, Pencil, Trash2, Pill } from 'lucide-react';
+import { Plus, Pencil, Trash2, Pill, Search } from 'lucide-react';
+import PageHeader from '@/components/shared/PageHeader';
+import EmptyState from '@/components/ui/EmptyState';
 
 export default function AdminMedicinesPage() {
   const [medicines, setMedicines] = useState<Medicine[]>([]);
@@ -80,81 +82,113 @@ export default function AdminMedicinesPage() {
     }
   };
 
-  return (
-    <div className="max-w-4xl">
-      <div className="flex items-start justify-between mb-8">
-        <div>
-          <p className="text-xs text-neutral-500 mb-1">Catalog</p>
-          <h1 className="page-title">Medicines</h1>
-        </div>
-        <Button size="sm" onClick={openAdd}>
-          <Plus className="w-3 h-3" />
-          Add Medicine
-        </Button>
-      </div>
+  const actions = (med: Medicine) => (
+    <div className="flex justify-end gap-1">
+      <button
+        type="button"
+        onClick={() => openEdit(med)}
+        aria-label={`Edit ${med.name}`}
+        className="inline-flex items-center justify-center w-10 h-10 sm:w-8 sm:h-8 rounded-lg text-neutral-500 transition-colors hover:text-neutral-900 hover:bg-neutral-100"
+      >
+        <Pencil className="w-4 h-4" />
+      </button>
+      <button
+        type="button"
+        onClick={() => handleDelete(med._id)}
+        aria-label={`Delete ${med.name}`}
+        className="inline-flex items-center justify-center w-10 h-10 sm:w-8 sm:h-8 rounded-lg text-neutral-500 transition-colors hover:text-red-600 hover:bg-red-50"
+      >
+        <Trash2 className="w-4 h-4" />
+      </button>
+    </div>
+  );
 
-      <div className="mb-6">
+  return (
+    <div className="max-w-6xl">
+      <PageHeader
+        title="Medicines"
+        description="The catalog patients pick from when they make a request"
+        actions={
+          <Button onClick={openAdd}>
+            <Plus className="w-4 h-4" />
+            Add medicine
+          </Button>
+        }
+      />
+
+      <div className="relative mb-5">
+        <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400 pointer-events-none" aria-hidden />
         <Input
-          placeholder="Search medicines..."
+          type="search"
+          aria-label="Search medicines"
+          placeholder="Search"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
+          className="ps-9"
         />
       </div>
 
       {loading ? (
         <ListSkeleton count={5} />
       ) : medicines.length === 0 ? (
-        <div className="border border-neutral-200 p-16 text-center rounded-xl bg-white">
-          <Pill className="w-8 h-8 text-neutral-300 mx-auto mb-3" />
-          <p className="text-xs text-neutral-500">No medicines found</p>
-        </div>
+        <EmptyState icon={Pill} title="No medicines found" description={search ? 'Try another name' : undefined} />
       ) : (
-        <div className="border border-neutral-200 rounded-xl bg-white">
-          <div className="grid grid-cols-12 gap-4 px-5 py-3 border-b border-neutral-200 bg-neutral-50">
-            <div className="col-span-3 text-xs text-neutral-500">Name</div>
-            <div className="col-span-3 text-xs text-neutral-500">Generic</div>
-            <div className="col-span-2 text-xs text-neutral-500">Category</div>
-            <div className="col-span-2 text-xs text-neutral-500">Rx Required</div>
-            <div className="col-span-2 text-xs text-neutral-500 text-end">Actions</div>
-          </div>
-          {medicines.map((med) => (
-            <div key={med._id} className="grid grid-cols-12 gap-4 px-5 py-4 border-b border-neutral-100 items-center">
-              <div className="col-span-3 text-sm">{med.name}</div>
-              <div className="col-span-3 text-sm text-neutral-500">{med.genericName || '—'}</div>
-              <div className="col-span-2 text-xs text-neutral-500">{med.category || '—'}</div>
-              <div className="col-span-2 text-xs">
-                {med.requiresPrescription ? 'Yes' : 'No'}
-              </div>
-              <div className="col-span-2 flex justify-end gap-2">
-                <button onClick={() => openEdit(med)} className="text-neutral-500 hover:text-neutral-900 transition-colors">
-                  <Pencil className="w-3.5 h-3.5" />
-                </button>
-                <button onClick={() => handleDelete(med._id)} className="text-neutral-500 hover:text-neutral-900 transition-colors">
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-          ))}
+        <div className="card overflow-hidden">
+          <table className="hidden md:table w-full text-sm">
+            <thead className="bg-neutral-50 border-b border-neutral-200">
+              <tr className="text-xs text-neutral-500">
+                <th scope="col" className="px-5 h-10 font-normal text-start">Name</th>
+                <th scope="col" className="px-3 h-10 font-normal text-start">Generic</th>
+                <th scope="col" className="px-3 h-10 font-normal text-start">Category</th>
+                <th scope="col" className="px-3 h-10 font-normal text-start">Prescription</th>
+                <th scope="col" className="px-5 h-10"><span className="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-neutral-100">
+              {medicines.map((med) => (
+                <tr key={med._id} className="hover:bg-neutral-50/60 transition-colors">
+                  <td className="px-5 py-3 text-neutral-900">{med.name}</td>
+                  <td className="px-3 py-3 text-neutral-600">{med.genericName || '—'}</td>
+                  <td className="px-3 py-3 text-neutral-600">{med.category || '—'}</td>
+                  <td className="px-3 py-3 text-neutral-700">{med.requiresPrescription ? 'Required' : 'Not required'}</td>
+                  <td className="px-5 py-2">{actions(med)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+
+          <ul className="md:hidden divide-y divide-neutral-100">
+            {medicines.map((med) => (
+              <li key={med._id} className="flex items-start gap-3 ps-4 pe-2 py-3">
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm text-neutral-900">{med.name}</p>
+                  <p className="text-sm text-neutral-600">{[med.genericName, med.category].filter(Boolean).join(' · ') || '—'}</p>
+                  {med.requiresPrescription && <p className="mt-1 text-xs text-neutral-600">Prescription required</p>}
+                </div>
+                {actions(med)}
+              </li>
+            ))}
+          </ul>
         </div>
       )}
 
-      <Modal isOpen={modal} onClose={() => setModal(false)} title={editItem ? 'Edit Medicine' : 'Add Medicine'}>
+      <Modal isOpen={modal} onClose={() => setModal(false)} title={editItem ? 'Edit medicine' : 'Add medicine'}>
         <div className="space-y-4">
-          <Input label="Name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-          <Input label="Generic Name" value={form.genericName} onChange={(e) => setForm({ ...form, genericName: e.target.value })} />
-          <Input label="Category" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} />
-          <Textarea label="Description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={3} />
-          <label className="flex items-center gap-2">
+          <Input id="med-name" label="Name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+          <Input id="med-generic" label="Generic name" value={form.genericName} onChange={(e) => setForm({ ...form, genericName: e.target.value })} />
+          <Input id="med-category" label="Category" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} />
+          <Textarea id="med-description" label="Description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={3} />
+          <label className="flex items-center gap-2.5 h-10 cursor-pointer">
             <input
               type="checkbox"
               checked={form.requiresPrescription}
               onChange={(e) => setForm({ ...form, requiresPrescription: e.target.checked })}
-              className="w-3.5 h-3.5 accent-black"
+              className="w-4 h-4 accent-brand-600"
             />
-            <span className="text-xs text-neutral-500">Requires Prescription</span>
+            <span className="text-sm text-neutral-800">Requires a prescription</span>
           </label>
           <div className="pt-2">
-            <Button onClick={handleSave} className="w-full">{editItem ? 'Update' : 'Create'}</Button>
+            <Button onClick={handleSave} className="w-full">{editItem ? 'Save changes' : 'Add medicine'}</Button>
           </div>
         </div>
       </Modal>

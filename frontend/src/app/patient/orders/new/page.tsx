@@ -186,14 +186,13 @@ export default function NewOrderPage() {
     <div className="max-w-2xl w-full">
       {/* Header */}
       <div className="mb-8">
-        <p className="text-xs font-medium text-brand-600 mb-1">Patient</p>
-        <h1 className="page-title">Request Medicines</h1>
+        <h1 className="page-title">Request medicines</h1>
         <p className="text-sm text-neutral-500 mt-1">Fill in the details and pharmacies will send you offers.</p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
         {/* Order type — exactly one flow is shown at a time */}
-        <div className="bg-white rounded-2xl border border-neutral-100 shadow-sm p-4 sm:p-6">
+        <div className="bg-white rounded-xl border border-neutral-100 shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-4 sm:p-6">
           <p className="text-sm font-medium text-neutral-800 mb-3">How would you like to order?</p>
           <div role="radiogroup" aria-label="Order type" className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {([
@@ -208,7 +207,7 @@ export default function NewOrderPage() {
                 onClick={() => setOrderType(opt.key)}
                 className={`relative flex items-start gap-3 p-4 rounded-xl border-2 text-start transition-colors duration-200 ${
                   orderType === opt.key
-                    ? 'border-brand-500 bg-brand-50/50 shadow-sm'
+                    ? 'border-brand-500 bg-brand-50/50 shadow-[0_1px_2px_rgba(0,0,0,0.04)]'
                     : 'border-neutral-200 bg-neutral-50 hover:border-neutral-300'
                 }`}
               >
@@ -230,9 +229,9 @@ export default function NewOrderPage() {
 
         {/* Medicines — manual flow only */}
         {orderType === 'manual' && (
-        <div className="bg-white rounded-2xl border border-neutral-100 shadow-sm p-4 sm:p-6">
+        <div className="bg-white rounded-xl border border-neutral-100 shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-4 sm:p-6">
           <div className="flex items-center gap-2 mb-4">
-            <div className="w-8 h-8 bg-neutral-100 rounded-lg shadow-sm flex items-center justify-center">
+            <div className="w-8 h-8 bg-neutral-100 rounded-lg shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex items-center justify-center">
               <Pill className="w-4 h-4 text-neutral-600" />
             </div>
             <p className="text-sm font-medium text-neutral-800">Medicines</p>
@@ -285,10 +284,10 @@ export default function NewOrderPage() {
 
         {/* Prescription Upload — prescription flow only */}
         {orderType === 'prescription' && (
-        <div className="bg-white rounded-2xl border border-neutral-100 shadow-sm p-4 sm:p-6">
+        <div className="bg-white rounded-xl border border-neutral-100 shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-4 sm:p-6">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 bg-neutral-100 rounded-lg shadow-sm flex items-center justify-center">
+              <div className="w-8 h-8 bg-neutral-100 rounded-lg shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex items-center justify-center">
                 <FileImage className="w-4 h-4 text-neutral-600" />
               </div>
               <p className="text-sm font-medium text-neutral-800">Prescription</p>
@@ -352,9 +351,9 @@ export default function NewOrderPage() {
         )}
 
         {/* Governorate */}
-        <div className="bg-white rounded-2xl border border-neutral-100 shadow-sm p-4 sm:p-6">
+        <div className="bg-white rounded-xl border border-neutral-100 shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-4 sm:p-6">
           <div className="flex items-center gap-2 mb-4">
-            <div className="w-8 h-8 bg-neutral-100 rounded-lg shadow-sm flex items-center justify-center">
+            <div className="w-8 h-8 bg-neutral-100 rounded-lg shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex items-center justify-center">
               <MapPin className="w-4 h-4 text-neutral-600" />
             </div>
             <p className="text-sm font-medium text-neutral-800">Governorate</p>
@@ -434,9 +433,9 @@ export default function NewOrderPage() {
         </div>
 
         {/* Delivery Type */}
-        <div className="bg-white rounded-2xl border border-neutral-100 shadow-sm p-4 sm:p-6">
+        <div className="bg-white rounded-xl border border-neutral-100 shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-4 sm:p-6">
           <div className="flex items-center gap-2 mb-4">
-            <div className="w-8 h-8 bg-neutral-100 rounded-lg shadow-sm flex items-center justify-center">
+            <div className="w-8 h-8 bg-neutral-100 rounded-lg shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex items-center justify-center">
               <Truck className="w-4 h-4 text-neutral-600" />
             </div>
             <p className="text-sm font-medium text-neutral-800">Delivery Method</p>
@@ -555,9 +554,9 @@ export default function NewOrderPage() {
         </div>
 
         {/* Notes */}
-        <div className="bg-white rounded-2xl border border-neutral-100 shadow-sm p-4 sm:p-6">
+        <div className="bg-white rounded-xl border border-neutral-100 shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-4 sm:p-6">
           <div className="flex items-center gap-2 mb-4">
-            <div className="w-8 h-8 bg-neutral-100 rounded-lg shadow-sm flex items-center justify-center">
+            <div className="w-8 h-8 bg-neutral-100 rounded-lg shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex items-center justify-center">
               <StickyNote className="w-4 h-4 text-neutral-600" />
             </div>
             <p className="text-sm font-medium text-neutral-800">Notes <span className="text-neutral-500 font-normal">(Optional)</span></p>

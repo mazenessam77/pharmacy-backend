@@ -35,8 +35,7 @@ export default function PatientProfilePage() {
   return (
     <div className="max-w-lg">
       <div className="mb-8">
-        <p className="text-xs font-medium text-brand-600 mb-1">Account</p>
-        <h1 className="page-title">My Profile</h1>
+        <h1 className="page-title">My profile</h1>
       </div>
       <div className="card p-6 mb-6 flex items-center gap-4">
         <div className="w-14 h-14 rounded-full bg-brand-50 text-brand-700 flex items-center justify-center text-lg font-medium shrink-0">
@@ -49,7 +48,7 @@ export default function PatientProfilePage() {
       </div>
 
       {/* Form card */}
-      <div className="bg-white rounded-2xl border border-neutral-100 shadow-sm p-6">
+      <div className="bg-white rounded-xl border border-neutral-100 shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-6">
         <form onSubmit={handleSubmit} className="space-y-5">
           <Input label="Full Name" value={name} onChange={(e) => setName(e.target.value)} />
           <Input label="Email" value={user?.email || ''} disabled className="text-neutral-500" />
@@ -58,7 +57,7 @@ export default function PatientProfilePage() {
 
           <div className="pt-2">
             <Button type="submit" variant="indigo" isLoading={saving} size="lg" className="w-full">
-              Save Changes
+              Save changes
             </Button>
           </div>
         </form>

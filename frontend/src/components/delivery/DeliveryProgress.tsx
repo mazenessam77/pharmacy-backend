@@ -11,7 +11,7 @@ function DeliveryProgressBase({ status }: { status: DeliveryStatus }) {
   const pct = cancelled ? 0 : (active / (DELIVERY_STEPS.length - 1)) * 100;
 
   return (
-    <div className="bg-white border border-neutral-100 rounded-2xl shadow-sm p-6">
+    <div className="bg-white border border-neutral-100 rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-6">
       <div className="relative">
         {/* track */}
         <div className="absolute top-3.5 start-0 end-0 h-[3px] bg-neutral-100 rounded-full" />

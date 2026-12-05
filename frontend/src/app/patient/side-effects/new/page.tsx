@@ -88,7 +88,7 @@ export default function NewSideEffectReportPage() {
       onClick={() => setSeverity(val)}
       className={`flex-1 px-4 py-3 rounded-full text-xs font-medium transition-colors duration-200 border-2 ${
         severity === val
-          ? `${color} border-transparent text-white shadow-sm`
+          ? `${color} border-transparent text-white shadow-[0_1px_2px_rgba(0,0,0,0.04)]`
           : 'bg-white border-neutral-200 text-neutral-600 hover:border-neutral-300'
       }`}
     >
@@ -104,7 +104,7 @@ export default function NewSideEffectReportPage() {
       />
 
       <form onSubmit={handleSubmit} className="space-y-6">
-        <div className="bg-white rounded-2xl border border-neutral-100 shadow-sm p-6 space-y-5">
+        <div className="bg-white rounded-xl border border-neutral-100 shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-6 space-y-5">
           <div>
             <label className="flex items-center gap-2 text-xs font-medium text-neutral-700 mb-2">
               <Pill className="w-4 h-4 text-red-500" />
@@ -131,7 +131,7 @@ export default function NewSideEffectReportPage() {
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl border border-neutral-100 shadow-sm p-6">
+        <div className="bg-white rounded-xl border border-neutral-100 shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-6">
           <label className="flex items-center gap-2 text-xs font-medium text-neutral-700 mb-3">
             <AlertTriangle className="w-4 h-4 text-red-500" />
             Side Effects You Experienced
@@ -145,7 +145,7 @@ export default function NewSideEffectReportPage() {
                 onClick={() => toggleSideEffect(s)}
                 className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors duration-200 ${
                   sideEffects.includes(s)
-                    ? 'bg-neutral-800 text-white shadow-sm'
+                    ? 'bg-neutral-800 text-white shadow-[0_1px_2px_rgba(0,0,0,0.04)]'
                     : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200 hover:text-neutral-900'
                 }`}
               >
@@ -197,7 +197,7 @@ export default function NewSideEffectReportPage() {
           )}
         </div>
 
-        <div className="bg-white rounded-2xl border border-neutral-100 shadow-sm p-6">
+        <div className="bg-white rounded-xl border border-neutral-100 shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-6">
           <label className="text-xs font-medium text-neutral-700 mb-3 block">
             Severity
           </label>
@@ -208,7 +208,7 @@ export default function NewSideEffectReportPage() {
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl border border-neutral-100 shadow-sm p-6">
+        <div className="bg-white rounded-xl border border-neutral-100 shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-6">
           <label className="flex items-center gap-2 text-xs font-medium text-neutral-700 mb-2">
             <StickyNote className="w-4 h-4 text-red-500" />
             Additional Notes <span className="text-neutral-500 font-normal">(optional)</span>

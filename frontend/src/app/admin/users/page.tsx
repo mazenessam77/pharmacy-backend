@@ -8,7 +8,11 @@ import Input from '@/components/ui/Input';
 import Badge from '@/components/ui/Badge';
 import { ListSkeleton } from '@/components/ui/Skeleton';
 import toast from 'react-hot-toast';
-import { Ban, CheckCircle, Trash2, Users } from 'lucide-react';
+import { Ban, CheckCircle, Trash2, Users, Search } from 'lucide-react';
+import PageHeader from '@/components/shared/PageHeader';
+import FilterTabs from '@/components/ui/FilterTabs';
+import Pagination from '@/components/ui/Pagination';
+import EmptyState from '@/components/ui/EmptyState';
 
 export default function AdminUsersPage() {
   const [users, setUsers] = useState<User[]>([]);
@@ -59,110 +63,112 @@ export default function AdminUsersPage() {
     }
   };
 
-  return (
-    <div className="max-w-5xl">
-      <p className="text-xs text-neutral-500 mb-1">Management</p>
-      <h1 className="page-title mb-8">Users</h1>
+  const roleLabel = (role: string) => role.charAt(0).toUpperCase() + role.slice(1);
 
-      {/* Filters */}
-      <div className="flex gap-4 mb-6">
-        <div className="flex-1">
+  const status = (u: User) =>
+    u.isBanned ? <Badge variant="danger">Banned</Badge> : <Badge variant="success">Active</Badge>;
+
+  const actions = (u: User) =>
+    u.role === 'admin' ? null : (
+      <div className="flex justify-end gap-1">
+        <button
+          type="button"
+          onClick={() => handleBan(u._id)}
+          aria-label={`${u.isBanned ? 'Unban' : 'Ban'} ${u.name}`}
+          title={u.isBanned ? 'Unban' : 'Ban'}
+          className="inline-flex items-center justify-center w-10 h-10 sm:w-8 sm:h-8 rounded-lg text-neutral-500 transition-colors hover:text-neutral-900 hover:bg-neutral-100"
+        >
+          {u.isBanned ? <CheckCircle className="w-4 h-4" /> : <Ban className="w-4 h-4" />}
+        </button>
+        <button
+          type="button"
+          onClick={() => handleDelete(u._id, u.name)}
+          aria-label={`Delete ${u.name}`}
+          title="Delete user"
+          className="inline-flex items-center justify-center w-10 h-10 sm:w-8 sm:h-8 rounded-lg text-neutral-500 transition-colors hover:text-red-600 hover:bg-red-50"
+        >
+          <Trash2 className="w-4 h-4" />
+        </button>
+      </div>
+    );
+
+  return (
+    <div className="max-w-6xl">
+      <PageHeader title="Users" description="Patients, pharmacies and admins on PharmaLink" />
+
+      <div className="flex flex-col sm:flex-row gap-3 mb-5">
+        <div className="relative flex-1">
+          <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400 pointer-events-none" aria-hidden />
           <Input
-            placeholder="Search by name or email..."
+            type="search"
+            aria-label="Search users by name or email"
+            placeholder="Search by name or email"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
+            className="ps-9"
           />
         </div>
-        <div className="flex gap-2">
-          {['', 'patient', 'pharmacy', 'admin'].map((role) => (
-            <button
-              key={role}
-              onClick={() => setRoleFilter(role)}
-              className={`px-4 py-2 text-xs   border transition-colors ${
-                roleFilter === role
-                  ? 'bg-neutral-900 text-white border-neutral-900'
-                  : 'border-neutral-200 text-neutral-500 hover:border-neutral-900'
-              }`}
-            >
-              {role || 'All'}
-            </button>
-          ))}
-        </div>
+        <FilterTabs
+          label="Filter users by role"
+          value={roleFilter}
+          onChange={setRoleFilter}
+          options={[
+            { value: '', label: 'All' },
+            { value: 'patient', label: 'Patients' },
+            { value: 'pharmacy', label: 'Pharmacies' },
+            { value: 'admin', label: 'Admins' },
+          ]}
+        />
       </div>
 
       {loading ? (
         <ListSkeleton count={5} />
       ) : users.length === 0 ? (
-        <div className="border border-neutral-200 p-16 text-center rounded-xl bg-white">
-          <Users className="w-8 h-8 text-neutral-300 mx-auto mb-3" />
-          <p className="text-xs text-neutral-500">No users found</p>
-        </div>
+        <EmptyState icon={Users} title="No users found" description={search ? 'Try another name or email' : undefined} />
       ) : (
-        <div className="border border-neutral-200 rounded-xl bg-white">
-          <div className="grid grid-cols-12 gap-4 px-5 py-3 border-b border-neutral-200 bg-neutral-50">
-            <div className="col-span-3 text-xs text-neutral-500">Name</div>
-            <div className="col-span-3 text-xs text-neutral-500">Email</div>
-            <div className="col-span-2 text-xs text-neutral-500">Role</div>
-            <div className="col-span-2 text-xs text-neutral-500">Status</div>
-            <div className="col-span-2 text-xs text-neutral-500 text-end">Actions</div>
+        <div className="card overflow-hidden">
+          <table className="hidden md:table w-full text-sm">
+            <thead className="bg-neutral-50 border-b border-neutral-200">
+              <tr className="text-xs text-neutral-500">
+                <th scope="col" className="px-5 h-10 font-normal text-start">Name</th>
+                <th scope="col" className="px-3 h-10 font-normal text-start">Email</th>
+                <th scope="col" className="px-3 h-10 font-normal text-start">Role</th>
+                <th scope="col" className="px-3 h-10 font-normal text-start">Status</th>
+                <th scope="col" className="px-5 h-10"><span className="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-neutral-100">
+              {users.map((u) => (
+                <tr key={u._id} className="hover:bg-neutral-50/60 transition-colors">
+                  <td className="px-5 py-3 text-neutral-900">{u.name}</td>
+                  <td className="px-3 py-3 text-neutral-600 max-w-[16rem] truncate">{u.email}</td>
+                  <td className="px-3 py-3 text-neutral-700">{roleLabel(u.role)}</td>
+                  <td className="px-3 py-3">{status(u)}</td>
+                  <td className="px-5 py-2">{actions(u)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
 
-          </div>
-          {users.map((u) => (
-            <div key={u._id} className="grid grid-cols-12 gap-4 px-5 py-4 border-b border-neutral-100 items-center">
-              <div className="col-span-3 text-sm">{u.name}</div>
-              <div className="col-span-3 text-sm text-neutral-500 truncate">{u.email}</div>
-              <div className="col-span-2">
-                <Badge>{u.role}</Badge>
-              </div>
-              <div className="col-span-2">
-                {u.isBanned ? (
-                  <Badge variant="danger">Banned</Badge>
-                ) : (
-                  <Badge variant="success">Active</Badge>
-                )}
-              </div>
-              <div className="col-span-2 text-end flex justify-end gap-3">
-                {u.role !== 'admin' && (
-                  <>
-                    <button
-                      onClick={() => handleBan(u._id)}
-                      className="text-neutral-500 hover:text-neutral-900 transition-colors"
-                      title={u.isBanned ? 'Unban' : 'Ban'}
-                    >
-                      {u.isBanned ? <CheckCircle className="w-4 h-4" /> : <Ban className="w-4 h-4" />}
-                    </button>
-                    <button
-                      onClick={() => handleDelete(u._id, u.name)}
-                      className="text-neutral-500 hover:text-neutral-900 transition-colors"
-                      title="Delete user"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </>
-                )}
-              </div>
-            </div>
-          ))}
+          <ul className="md:hidden divide-y divide-neutral-100">
+            {users.map((u) => (
+              <li key={u._id} className="flex items-start gap-3 ps-4 pe-2 py-3">
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm text-neutral-900 truncate">{u.name}</p>
+                  <p className="text-sm text-neutral-600 truncate">{u.email}</p>
+                  <p className="mt-1.5 flex items-center gap-2 text-xs text-neutral-600">
+                    {roleLabel(u.role)}
+                    {status(u)}
+                  </p>
+                </div>
+                {actions(u)}
+              </li>
+            ))}
+          </ul>
         </div>
       )}
 
-      {pagination.pages > 1 && (
-        <div className="flex justify-center gap-2 mt-8">
-          {Array.from({ length: pagination.pages }, (_, i) => (
-            <button
-              key={i}
-              onClick={() => fetchUsers(i + 1)}
-              className={`w-8 h-8 text-xs border transition-colors ${
-                pagination.page === i + 1
-                  ? 'bg-neutral-900 text-white border-neutral-900'
-                  : 'border-neutral-200 hover:border-neutral-900'
-              }`}
-            >
-              {i + 1}
-            </button>
-          ))}
-        </div>
-      )}
+      <Pagination page={pagination.page} pages={pagination.pages} onChange={(page) => fetchUsers(page)} />
     </div>
   );
 }

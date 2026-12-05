@@ -62,7 +62,7 @@ export default function PatientMedicinesPage() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search by name or generic name…"
-          className="w-full ps-11 pe-4 py-3.5 rounded-xl bg-white border border-neutral-200 text-sm text-neutral-900 placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-brand-300 transition-colors shadow-sm"
+          className="w-full ps-11 pe-4 py-3.5 rounded-xl bg-white border border-neutral-200 text-sm text-neutral-900 placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-brand-300 transition-colors shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
         />
       </div>
 
@@ -72,8 +72,8 @@ export default function PatientMedicinesPage() {
           {[1, 2, 3, 4, 5, 6].map((i) => <CardSkeleton key={i} />)}
         </div>
       ) : medicines.length === 0 ? (
-        <div className="bg-white border border-neutral-100 rounded-2xl shadow-sm py-16 text-center">
-          <div className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4 bg-neutral-100">
+        <div className="bg-white border border-neutral-100 rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.04)] py-16 text-center">
+          <div className="w-16 h-16 rounded-xl flex items-center justify-center mx-auto mb-4 bg-neutral-100">
             <Pill className="w-7 h-7 text-neutral-600" />
           </div>
           <p className="text-sm font-medium text-neutral-500">
@@ -85,7 +85,7 @@ export default function PatientMedicinesPage() {
           {medicines.map((m) => (
             <div
               key={m._id}
-              className="bg-white border border-neutral-100 rounded-2xl shadow-sm p-5 flex flex-col gap-3 transition-colors duration-200"
+              className="bg-white border border-neutral-100 rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-5 flex flex-col gap-3 transition-colors duration-200"
             >
               <div className="flex items-start justify-between gap-3">
                 <MedicineIcon name={m.name} size="lg" />

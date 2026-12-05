@@ -8,6 +8,10 @@ import Badge from '@/components/ui/Badge';
 import { ListSkeleton } from '@/components/ui/Skeleton';
 import { statusLabel, statusVariant, formatDate } from '@/lib/helpers';
 import { ShoppingBag, Trash2 } from 'lucide-react';
+import PageHeader from '@/components/shared/PageHeader';
+import FilterTabs from '@/components/ui/FilterTabs';
+import Pagination from '@/components/ui/Pagination';
+import EmptyState from '@/components/ui/EmptyState';
 import toast from 'react-hot-toast';
 
 const FILTERS = [
@@ -16,7 +20,7 @@ const FILTERS = [
   { value: 'offered', label: 'Offered' },
   { value: 'confirmed', label: 'Confirmed' },
   { value: 'preparing', label: 'Preparing' },
-  { value: 'out_for_delivery', label: 'In Transit' },
+  { value: 'out_for_delivery', label: 'Out for delivery' },
   { value: 'delivered', label: 'Delivered' },
   { value: 'cancelled', label: 'Cancelled' },
 ];
@@ -56,88 +60,83 @@ export default function AdminOrdersPage() {
     }
   };
 
-  return (
-    <div className="max-w-5xl">
-      <p className="text-xs text-neutral-500 mb-1">Oversight</p>
-      <h1 className="page-title mb-8">All Orders</h1>
+  const medicinesText = (order: Order) =>
+    order.medicines.length > 0 ? order.medicines.map((m) => m.name).join(', ') : 'Prescription order';
 
-      <div className="flex gap-2 mb-6 flex-wrap">
-        {FILTERS.map((f) => (
-          <button
-            key={f.value}
-            onClick={() => setFilter(f.value)}
-            className={`px-4 py-2 text-xs   border transition-colors duration-200 ${
-              filter === f.value
-                ? 'bg-neutral-900 text-white border-neutral-900'
-                : 'bg-white text-neutral-500 border-neutral-200 hover:border-neutral-900'
-            }`}
-          >
-            {f.label}
-          </button>
-        ))}
-      </div>
+  const deleteButton = (order: Order) => (
+    <button
+      type="button"
+      onClick={(e) => handleDelete(order._id, e)}
+      aria-label={`Delete order #${order._id.slice(-8)}`}
+      title="Delete order"
+      className="inline-flex items-center justify-center w-10 h-10 sm:w-8 sm:h-8 rounded-lg text-neutral-500 hover:text-red-600 hover:bg-red-50 transition-colors"
+    >
+      <Trash2 className="w-4 h-4" />
+    </button>
+  );
+
+  return (
+    <div className="max-w-6xl">
+      <PageHeader title="Orders" description="Every order on PharmaLink, across all pharmacies" />
+
+      <FilterTabs label="Filter orders by status" options={FILTERS} value={filter} onChange={setFilter} className="mb-5" />
 
       {loading ? (
         <ListSkeleton count={5} />
       ) : orders.length === 0 ? (
-        <div className="border border-neutral-200 p-16 text-center rounded-xl bg-white">
-          <ShoppingBag className="w-8 h-8 text-neutral-300 mx-auto mb-3" />
-          <p className="text-xs text-neutral-500">No orders found</p>
-        </div>
+        <EmptyState icon={ShoppingBag} title={filter ? 'No orders with this status' : 'No orders yet'} />
       ) : (
-        <div className="border border-neutral-200 rounded-xl bg-white">
-          <div className="grid grid-cols-12 gap-4 px-5 py-3 border-b border-neutral-200 bg-neutral-50">
-            <div className="col-span-2 text-xs text-neutral-500">ID</div>
-            <div className="col-span-3 text-xs text-neutral-500">Medicines</div>
-            <div className="col-span-2 text-xs text-neutral-500">Type</div>
-            <div className="col-span-2 text-xs text-neutral-500">Status</div>
-            <div className="col-span-2 text-xs text-neutral-500">Date</div>
-            <div className="col-span-1 text-xs text-neutral-500 text-end"></div>
-          </div>
-          {orders.map((order) => (
-            <div key={order._id} className="grid grid-cols-12 gap-4 px-5 py-4 border-b border-neutral-100 items-center hover:bg-neutral-50 transition-colors">
-              <Link href={`/admin/orders/${order._id}`} className="col-span-2 text-xs text-neutral-500">
-                #{order._id.slice(-8)}
-              </Link>
-              <Link href={`/admin/orders/${order._id}`} className="col-span-3 text-sm truncate">
-                {order.medicines.map((m) => m.name).join(', ')}
-              </Link>
-              <Link href={`/admin/orders/${order._id}`} className="col-span-2 text-xs capitalize">{order.deliveryType}</Link>
-              <Link href={`/admin/orders/${order._id}`} className="col-span-2">
-                <Badge variant={statusVariant(order.status)}>{statusLabel(order.status)}</Badge>
-              </Link>
-              <Link href={`/admin/orders/${order._id}`} className="col-span-2 text-xs text-neutral-500">{formatDate(order.createdAt)}</Link>
-              <div className="col-span-1 text-end">
-                <button
-                  onClick={(e) => handleDelete(order._id, e)}
-                  className="text-neutral-500 hover:text-neutral-900 transition-colors"
-                  title="Delete order"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-          ))}
+        <div className="card overflow-hidden">
+          <table className="hidden md:table w-full text-sm">
+            <thead className="bg-neutral-50 border-b border-neutral-200">
+              <tr className="text-xs text-neutral-500">
+                <th scope="col" className="px-5 h-10 font-normal text-start">Order</th>
+                <th scope="col" className="px-3 h-10 font-normal text-start">Medicines</th>
+                <th scope="col" className="px-3 h-10 font-normal text-start">Type</th>
+                <th scope="col" className="px-3 h-10 font-normal text-start">Status</th>
+                <th scope="col" className="px-3 h-10 font-normal text-start">Date</th>
+                <th scope="col" className="px-5 h-10"><span className="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-neutral-100">
+              {orders.map((order) => (
+                <tr key={order._id} className="hover:bg-neutral-50/60 transition-colors">
+                  <td className="px-5 py-3">
+                    <Link href={`/admin/orders/${order._id}`} className="figure text-neutral-900 hover:underline underline-offset-2">
+                      #{order._id.slice(-8)}
+                    </Link>
+                  </td>
+                  <td className="px-3 py-3 text-neutral-700 max-w-[18rem] truncate">{medicinesText(order)}</td>
+                  <td className="px-3 py-3 text-neutral-700 capitalize">{order.deliveryType}</td>
+                  <td className="px-3 py-3"><Badge variant={statusVariant(order.status)}>{statusLabel(order.status)}</Badge></td>
+                  <td className="px-3 py-3 text-neutral-600 tabular-nums whitespace-nowrap">{formatDate(order.createdAt)}</td>
+                  <td className="px-5 py-2 text-end">{deleteButton(order)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+
+          <ul className="md:hidden divide-y divide-neutral-100">
+            {orders.map((order) => (
+              <li key={order._id} className="flex items-start gap-2 pe-2">
+                <Link href={`/admin/orders/${order._id}`} className="flex-1 min-w-0 ps-4 py-3 hover:bg-neutral-50 transition-colors">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="figure text-sm text-neutral-900">#{order._id.slice(-8)}</span>
+                    <Badge variant={statusVariant(order.status)}>{statusLabel(order.status)}</Badge>
+                  </div>
+                  <p className="text-sm text-neutral-700 truncate mt-1">{medicinesText(order)}</p>
+                  <p className="text-xs text-neutral-500 mt-1">
+                    <span className="capitalize">{order.deliveryType}</span> · <span className="tabular-nums">{formatDate(order.createdAt)}</span>
+                  </p>
+                </Link>
+                <div className="pt-2">{deleteButton(order)}</div>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
 
-      {pagination.pages > 1 && (
-        <div className="flex justify-center gap-2 mt-8">
-          {Array.from({ length: pagination.pages }, (_, i) => (
-            <button
-              key={i}
-              onClick={() => fetchOrders(i + 1)}
-              className={`w-8 h-8 text-xs border transition-colors ${
-                pagination.page === i + 1
-                  ? 'bg-neutral-900 text-white border-neutral-900'
-                  : 'border-neutral-200 hover:border-neutral-900'
-              }`}
-            >
-              {i + 1}
-            </button>
-          ))}
-        </div>
-      )}
+      <Pagination page={pagination.page} pages={pagination.pages} onChange={(page) => fetchOrders(page)} />
     </div>
   );
 }

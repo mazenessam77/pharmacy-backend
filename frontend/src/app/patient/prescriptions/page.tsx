@@ -50,9 +50,9 @@ export default function PrescriptionsPage() {
       />
 
       {/* Uploader */}
-      <label className="flex items-center justify-between gap-4 rounded-2xl border border-neutral-200 bg-white shadow-sm p-5 mb-6 cursor-pointer hover:border-brand-300 transition-colors">
+      <label className="flex items-center justify-between gap-4 rounded-xl border border-neutral-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-5 mb-6 cursor-pointer hover:border-brand-300 transition-colors">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-neutral-100 text-neutral-600 flex items-center justify-center shadow-sm">
+          <div className="w-10 h-10 rounded-xl bg-neutral-100 text-neutral-600 flex items-center justify-center shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
             {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
           </div>
           <div>
@@ -67,8 +67,8 @@ export default function PrescriptionsPage() {
       {loading && !loaded ? (
         <div className="space-y-4">{[1, 2, 3].map((i) => <CardSkeleton key={i} />)}</div>
       ) : items.length === 0 ? (
-        <div className="rounded-2xl border border-neutral-100 bg-white shadow-sm py-16 text-center">
-          <div className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4 bg-neutral-100">
+        <div className="rounded-xl border border-neutral-100 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)] py-16 text-center">
+          <div className="w-16 h-16 rounded-xl flex items-center justify-center mx-auto mb-4 bg-neutral-100">
             <FileText className="w-7 h-7 text-neutral-600" />
           </div>
           <p className="text-sm text-neutral-500">No prescriptions yet — upload one above to get started.</p>
@@ -89,7 +89,7 @@ function PrescriptionRow({ p }: { p: Prescription }) {
   return (
     <Link
       href={`/patient/prescriptions/${p._id}`}
-      className="block rounded-2xl border border-neutral-100 bg-white shadow-sm transition-colors p-5"
+      className="block rounded-xl border border-neutral-100 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-colors p-5"
     >
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-3 min-w-0">

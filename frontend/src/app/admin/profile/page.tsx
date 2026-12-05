@@ -5,6 +5,7 @@ import { useAuthStore } from '@/store/authStore';
 import { userService } from '@/lib/services/userService';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
+import PageHeader from '@/components/shared/PageHeader';
 import toast from 'react-hot-toast';
 
 export default function AdminProfilePage() {
@@ -28,16 +29,15 @@ export default function AdminProfilePage() {
   };
 
   return (
-    <div className="max-w-lg">
-      <p className="text-xs text-neutral-500 mb-1">Settings</p>
-      <h1 className="page-title mb-10">Profile</h1>
+    <div className="max-w-2xl">
+      <PageHeader title="Profile" description="Your administrator account" />
 
-      <form onSubmit={handleSubmit} className="space-y-6">
-        <Input label="Name" value={name} onChange={(e) => setName(e.target.value)} />
-        <Input label="Email" value={user?.email || ''} disabled className="text-neutral-500" />
-        <Input label="Phone" value={phone} onChange={(e) => setPhone(e.target.value)} />
-        <div className="pt-4">
-          <Button type="submit" isLoading={saving} size="lg">Save Changes</Button>
+      <form onSubmit={handleSubmit} className="card p-4 sm:p-5 space-y-4">
+        <Input id="admin-name" label="Name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
+        <Input id="admin-email" label="Email" value={user?.email || ''} disabled />
+        <Input id="admin-phone" label="Phone" type="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
+        <div className="pt-2">
+          <Button type="submit" isLoading={saving} className="w-full sm:w-auto">Save changes</Button>
         </div>
       </form>
     </div>
