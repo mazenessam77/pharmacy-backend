@@ -12,6 +12,10 @@ if [ ! -f .env ]; then
   echo "Missing $DIR/.env (created once during server setup)." >&2
   exit 1
 fi
+if ! grep -qE '^TUNNEL_TOKEN=.+' .env; then
+  echo "Missing TUNNEL_TOKEN in $DIR/.env (Cloudflare Tunnel credential)." >&2
+  exit 1
+fi
 
 # Short-lived login with the workflow's own GITHUB_TOKEN, read from stdin so it
 # never appears in the process list or shell history. Logged out right after.
@@ -63,7 +67,7 @@ printf '%s' "$ADMIN_PASSWORD" | docker compose --env-file .env exec -T backend n
 # Smoke test through nginx, exactly as a browser reaches it.
 for i in $(seq 1 30); do
   if curl -fsS -o /dev/null http://localhost:8080/health && curl -fsS -o /dev/null http://localhost:8080/; then
-    echo "Staging is up: backend and frontend respond through nginx on :8080"
+    echo "Staging is up: backend and frontend respond through nginx"
     # Keep disk usage bounded on the small shared server.
     docker image prune -f --filter "until=72h" >/dev/null || true
     exit 0
