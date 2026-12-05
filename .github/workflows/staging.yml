@@ -1,6 +1,7 @@
 name: Staging — Deploy to Azure test server
 
-# Deploys a PharmaLink test copy to the Azure server at http://158.158.73.241:8080.
+# Deploys a PharmaLink test copy to the Azure server, served at
+# https://staging.pharmcy.site through a Cloudflare Tunnel.
 #
 
 on:
@@ -21,7 +22,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  PUBLIC_URL: http://158.158.73.241:8080
+  PUBLIC_URL: https://staging.pharmcy.site
   REGISTRY: ghcr.io
   REMOTE_DIR: /var/opt/pharmalink-staging
   NSG_RG: simon-es-rg
@@ -39,7 +40,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: staging
-      url: http://158.158.73.241:8080
+      url: https://staging.pharmcy.site
     steps:
       - uses: actions/checkout@v4
         with:
@@ -146,7 +147,7 @@ jobs:
             fi
             sleep 5
           done
-          echo "::warning::Staging is healthy on the server but not reachable from the internet. Check that port 8080 is open in the Azure network security group."
+          echo "::warning::Staging is healthy on the server but not reachable from the internet. Check the cloudflared container and the tunnel's DNS record."
 
       - name: Close SSH again
         if: always()
